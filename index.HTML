@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Глухарь Маркет</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #007AFF;
+            --bg: rgba(255, 255, 255, 0.7);
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --text: #1c1c1e;
+            --text-secondary: #8e8e93;
+            --border: rgba(0, 0, 0, 0.1);
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Liquid Glass эффект */
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 20px;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #0056CC;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.5);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .photo-upload {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .photo-upload:hover {
+            border-color: var(--primary);
+            background: rgba(0, 122, 255, 0.05);
+        }
+
+        .photo-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .photo-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-photo {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 59, 48, 0.9);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .listing-card {
+            cursor: pointer;
+        }
+
+        .listing-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .listing-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .listing-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .listing-city {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .chat-container {
+            height: calc(100vh - 200px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.8);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.6);
+            outline: none;
+            font-size: 15px;
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #FF3B30;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.3);
+            color: #FF3B30;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(52, 199, 89, 0.1);
+            border: 1px solid rgba(52, 199, 89, 0.3);
+            color: #34C759;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .profile-section {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .menu-item:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 122, 255, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Модальное окно для уведомлений */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .notification-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .notification-item:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .notification-item.unread {
+            background: rgba(0, 122, 255, 0.05);
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header glass">
+            <div class="logo">🐦 ГлухарьМаркет</div>
+            <div class="nav-icons">
+                <div class="icon-btn" onclick="showNotifications()" style="position: relative;">
+                    🔔
+                    <span class="notification-badge" id="notifBadge" style="display: none;">0</span>
+                </div>
+                <div class="icon-btn" onclick="showScreen('profile')">👤</div>
+            </div>
+        </div>
+
+        <!-- Auth Screen -->
+        <div id="authScreen" class="screen active">
+            <div class="card glass">
+                <h2 style="margin-bottom: 20px; text-align: center;">Добро пожаловать!</h2>
+                
+                <div id="authError" class="error-message"></div>
+                <div id="authSuccess" class="success-message"></div>
+
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••">
+                    </div>
+                    <button class="btn" onclick="login()">Войти</button>
+                    <button class="btn btn-secondary" onclick="toggleAuthMode()" style="margin-top: 10px;">
+                        Нет аккаунта? Зарегистрироваться
+                    </button>
+                    <button class="btn btn-secondary" onclick="continueWithoutAuth()" style="margin-top: 10px;">
+                        Продолжить без входа
+                    </button>
+                </div>
+
+                <div id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label>Имя *</label>
+                        <input type="text" id="regName" placeholder="Ваше имя" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Фамилия</label>
+                        <input type="text" id="regSurname" placeholder="Ваша фамилия">
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="regEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль * (минимум 8 символов)</label>
+                        <input type="password" id="regPassword" placeholder="Минимум 8 символов" required>
+                    </div>
+                    <button class="btn" onclick="register()">Зарегистрироваться</button>
+                    <button class="btn btn-secondary" onclick="toggleAuthMode()" style="margin-top: 10px;">
+                        Уже есть аккаунт? Войти
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feed Screen -->
+        <div id="feedScreen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Лента объявлений</h2>
+                <button class="btn" style="width: auto; padding: 10px 20px;" onclick="showScreen('newListing')">
+                    + Новое
+                </button>
+            </div>
+            <div id="listingsList"></div>
+        </div>
+
+        <!-- New Listing Screen -->
+        <div id="newListingScreen" class="screen">
+            <div class="back-btn" onclick="showScreen('feed')">← Назад</div>
+            <div class="card glass">
+                <h2 style="margin-bottom: 20px;">Новое объявление</h2>
+                
+                <div id="listingError" class="error-message"></div>
+
+                <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                    <div style="font-size: 40px; margin-bottom: 10px;">📷</div>
+                    <div>Нажмите чтобы добавить фото</div>
+                    <input type="file" id="photoInput" multiple accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+                </div>
+                <div class="photo-preview" id="photoPreview"></div>
+
+                <div class="form-group">
+                    <label>Цена *</label>
+                    <input type="number" id="listingPrice" placeholder="0 ₽" required>
+                </div>
+                <div class="form-group">
+                    <label>Название *</label>
+                    <input type="text" id="listingTitle" placeholder="Что продаете?" required>
+                </div>
+                <div class="form-group">
+                    <label>Город</label>
+                    <input type="text" id="listingCity" placeholder="Ваш город">
+                </div>
+                <div class="form-group">
+                    <label>Описание *</label>
+                    <textarea id="listingDescription" placeholder="Расскажите подробнее..." required></textarea>
+                </div>
+                <button class="btn" onclick="createListing()">Выставить объявление</button>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chatScreen" class="screen">
+            <div class="back-btn" onclick="showScreen('feed')">← Назад</div>
+            <div class="card glass chat-container">
+                <h3 id="chatTitle" style="margin-bottom: 15px;">Чат</h3>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="messageInput" placeholder="Напишите сообщение..." 
+                           onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button class="send-btn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profileScreen" class="screen">
+            <div class="back-btn" onclick="showScreen('feed')">← Назад</div>
+            <div class="card glass profile-section">
+                <div class="avatar">👤</div>
+                <div class="profile-name" id="profileName">Гость</div>
+                <div class="profile-email" id="profileEmail">Войдите в аккаунт</div>
+                
+                <div style="margin-top: 30px;">
+                    <div class="menu-item" onclick="showScreen('feed')">
+                        <span>🏠 Лента объявлений</span>
+                        <span>›</span>
+                    </div>
+                    <div class="menu-item" onclick="showMyListings()">
+                        <span>📋 Мои объявления</span>
+                        <span>›</span>
+                    </div>
+                    <div class="menu-item" onclick="showScreen('feed')">
+                        <span>⭐ Избранное</span>
+                        <span>›</span>
+                    </div>
+                    <div class="menu-item" onclick="logout()">
+                        <span>🚪 Выйти</span>
+                        <span>›</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Modal -->
+        <div id="notificationsModal" class="modal">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <div class="modal-title">Уведомления</div>
+                    <button class="close-modal" onclick="closeNotifications()">×</button>
+                </div>
+                <div id="notificationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let currentUser = null;
+        let currentChat = null;
+        let photos = [];
+        let notifications = [];
+        let unreadCount = 0;
+        let messagePollingInterval = null;
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            loadUserFromStorage();
+            loadNotifications();
+            startMessagePolling();
+            requestNotificationPermission();
+            
+            // Проверяем, есть ли сохраненная сессия
+            if (currentUser) {
+                showScreen('feed');
+            }
+        };
+
+        // Сохранение пользователя в localStorage
+        function saveUserToStorage(user) {
+            localStorage.setItem('glukhar_user', JSON.stringify(user));
+        }
+
+        // Загрузка пользователя из localStorage
+        function loadUserFromStorage() {
+            const saved = localStorage.getItem('glukhar_user');
+            if (saved) {
+                try {
+                    currentUser = JSON.parse(saved);
+                    updateProfileUI();
+                } catch (e) {
+                    console.error('Ошибка загрузки пользователя:', e);
+                    localStorage.removeItem('glukhar_user');
+                }
+            }
+        }
+
+        // Переключение между входом и регистрацией
+        function toggleAuthMode() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+            }
+            
+            // Очищаем ошибки
+            hideError('authError');
+            hideSuccess('authSuccess');
+        }
+
+        // Регистрация
+        async function register() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            // Валидация
+            if (!name || !email || !password) {
+                showError('authError', 'Заполните все обязательные поля');
+                return;
+            }
+
+            if (password.length < 8) {
+                showError('authError', 'Пароль должен быть минимум 8 символов');
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                showError('authError', 'Введите корректный email');
+                return;
+            }
+
+            try {
+                // Симуляция регистрации (в реальном приложении здесь будет запрос к серверу)
+                await simulateDelay(500);
+                
+                currentUser = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    createdAt: new Date().toISOString()
+                };
+
+                saveUserToStorage(currentUser);
+                showSuccess('authSuccess', 'Регистрация успешна!');
+                
+                setTimeout(() => {
+                    updateProfileUI();
+                    showScreen('feed');
+                }, 1000);
+                
+            } catch (error) {
+                showError('authError', 'Ошибка регистрации. Попробуйте еще раз.');
+                console.error(error);
+            }
+        }
+
+        // Вход
+        async function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showError('authError', 'Введите email и пароль');
+                return;
+            }
+
+            try {
+                await simulateDelay(500);
+                
+                // Симуляция входа
+                currentUser = {
+                    id: Date.now(),
+                    name: email.split('@')[0],
+                    email: email,
+                    createdAt: new Date().toISOString()
+                };
+
+                saveUserToStorage(currentUser);
+                showSuccess('authSuccess', 'Вход выполнен!');
+                
+                setTimeout(() => {
+                    updateProfileUI();
+                    showScreen('feed');
+                }, 1000);
+                
+            } catch (error) {
+                showError('authError', 'Неверный email или пароль');
+                console.error(error);
+            }
+        }
+
+        // Продолжить без входа
+        function continueWithoutAuth() {
+            currentUser = null;
+            localStorage.removeItem('glukhar_user');
+            showScreen('feed');
+        }
+
+        // Выход
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('glukhar_user');
+            showScreen('auth');
+            updateProfileUI();
+        }
+
+        // Обновление UI профиля
+        function updateProfileUI() {
+            const nameEl = document.getElementById('profileName');
+            const emailEl = document.getElementById('profileEmail');
+            
+            if (currentUser) {
+                nameEl.textContent = currentUser.name;
+                emailEl.textContent = currentUser.email;
+            } else {
+                nameEl.textContent = 'Гость';
+                emailEl.textContent = 'Войдите в аккаунт';
+            }
+        }
+
+        // Показать экран
+        function showScreen(screenName) {
+            // Скрываем все экраны
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Показываем нужный экран
+            const targetScreen = document.getElementById(screenName + 'Screen');
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+            }
+
+            // Если показываем ленту, загружаем объявления
+            if (screenName === 'feed') {
+                loadListings();
+            }
+        }
+
+        // Загрузка объявлений
+        function loadListings() {
+            const container = document.getElementById('listingsList');
+            
+            // Демо данные
+            const listings = [
+                {
+                    id: 1,
+                    title: 'iPhone 13 Pro',
+                    price: 65000,
+                    city: 'Москва',
+                    image: 'https://via.placeholder.com/400x300/667eea/ffffff?text=iPhone',
+                    seller: 'Алексей'
+                },
+                {
+                    id: 2,
+                    title: 'MacBook Air M2',
+                    price: 95000,
+                    city: 'Санкт-Петербург',
+                    image: 'https://via.placeholder.com/400x300/764ba2/ffffff?text=MacBook',
+                    seller: 'Мария'
+                }
+            ];
+
+            container.innerHTML = listings.map(listing => `
+                <div class="card glass listing-card" onclick="openChat(${listing.id}, '${listing.title}', '${listing.seller}')">
+                    <img src="${listing.image}" class="listing-image" alt="${listing.title}">
+                    <div class="listing-title">${listing.title}</div>
+                    <div class="listing-price">${listing.price.toLocaleString()} ₽</div>
+                    <div class="listing-city">📍 ${listing.city} • Продавец: ${listing.seller}</div>
+                </div>
+            `).join('');
+        }
+
+        // Обработка загрузки фото
+        function handlePhotoUpload(event) {
+            const files = event.target.files;
+            
+            Array.from(files).forEach(file => {
+                if (photos.length >= 10) {
+                    alert('Максимум 10 фото');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    photos.push(e.target.result);
+                    updatePhotoPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Обновление превью фото
+        function updatePhotoPreview() {
+            const container = document.getElementById('photoPreview');
+            container.innerHTML = photos.map((photo, index) => `
+                <div class="photo-item">
+                    <img src="${photo}" alt="Фото">
+                    <button class="remove-photo" onclick="removePhoto(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Удаление фото
+        function removePhoto(index) {
+            photos.splice(index, 1);
+            updatePhotoPreview();
+        }
+
+        // Создание объявления
+        async function createListing() {
+            const price = document.getElementById('listingPrice').value;
+            const title = document.getElementById('listingTitle').value.trim();
+            const city = document.getElementById('listingCity').value.trim();
+            const description = document.getElementById('listingDescription').value.trim();
+
+            if (!price || !title || !description) {
+                showError('listingError', 'Заполните все обязательные поля');
+                return;
+            }
+
+            try {
+                await simulateDelay(500);
+                
+                alert('Объявление создано! (в демо режиме)');
+                
+                // Очищаем форму
+                document.getElementById('listingPrice').value = '';
+                document.getElementById('listingTitle').value = '';
+                document.getElementById('listingCity').value = '';
+                document.getElementById('listingDescription').value = '';
+                photos = [];
+                updatePhotoPreview();
+                
+                showScreen('feed');
+                
+            } catch (error) {
+                showError('listingError', 'Ошибка создания объявления');
+            }
+        }
+
+        // Открыть чат
+        function openChat(listingId, listingTitle, sellerName) {
+            currentChat = {
+                listingId: listingId,
+                title: listingTitle,
+                seller: sellerName
+            };
+
+            document.getElementById('chatTitle').textContent = `Чат: ${listingTitle}`;
+            showScreen('chat');
+            loadMessages();
+        }
+
+        // Загрузка сообщений
+        function loadMessages() {
+            const container = document.getElementById('chatMessages');
+            
+            // Демо сообщения
+            const messages = [
+                { text: 'Здравствуйте! Товар ещё доступен?', sent: false, time: '10:30' },
+                { text: 'Да, ещё продаю', sent: true, time: '10:32' }
+            ];
+
+            container.innerHTML = messages.map(msg => `
+                <div class="message ${msg.sent ? 'sent' : 'received'}">
+                    ${msg.text}
+                </div>
+            `).join('');
+
+            // Прокручиваем вниз
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Отправка сообщения
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const container = document.getElementById('chatMessages');
+            
+            // Добавляем сообщение отправителя
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message sent';
+            messageDiv.textContent = text;
+            container.appendChild(messageDiv);
+
+            // Очищаем input
+            input.value = '';
+
+            // Прокручиваем вниз
+            container.scrollTop = container.scrollHeight;
+
+            // Симулируем ответ (в реальном приложении это будет через WebSocket)
+            setTimeout(() => {
+                const replyDiv = document.createElement('div');
+                replyDiv.className = 'message received';
+                replyDiv.textContent = 'Спасибо за сообщение! Отвечу soon.';
+                container.appendChild(replyDiv);
+                container.scrollTop = container.scrollHeight;
+
+                // Добавляем уведомление
+                addNotification({
+                    title: 'Новое сообщение',
+                    text: `Ответ на "${currentChat.title}"`,
+                    time: new Date().toLocaleTimeString(),
+                    read: false
+                });
+            }, 2000);
+        }
+
+        // Polling для новых сообщений (симуляция real-time)
+        function startMessagePolling() {
+            // Проверяем новые сообщения каждые 5 секунд
+            messagePollingInterval = setInterval(() => {
+                // В реальном приложении здесь будет запрос к API
+                checkNewMessages();
+            }, 5000);
+        }
+
+        // Проверка новых сообщений
+        function checkNewMessages() {
+            // Симуляция получения нового сообщения
+            if (Math.random() > 0.9 && currentChat) {
+                addNotification({
+                    title: 'Новое сообщение',
+                    text: `От ${currentChat.seller}`,
+                    time: new Date().toLocaleTimeString(),
+                    read: false
+                });
+            }
+        }
+
+        // Добавить уведомление
+        function addNotification(notification) {
+            notifications.unshift(notification);
+            unreadCount++;
+            updateNotificationBadge();
+            saveNotifications();
+            
+            // Показываем push уведомление если разрешено
+            if (Notification.permission === 'granted') {
+                showPushNotification(notification);
+            }
+        }
+
+        // Показать push уведомление
+        function showPushNotification(notification) {
+            new Notification(notification.title, {
+                body: notification.text,
+                icon: '🐦',
+                badge: '🐦'
+            });
+        }
+
+        // Запрос разрешения на уведомления
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(permission => {
+                    console.log('Permission:', permission);
+                });
+            }
+        }
+
+        // Обновление бейджа уведомлений
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notifBadge');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // Показать уведомления
+        function showNotifications() {
+            const modal = document.getElementById('notificationsModal');
+            const list = document.getElementById('notificationsList');
+
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔕</div><div>Нет уведомлений</div></div>';
+            } else {
+                list.innerHTML = notifications.map((notif, index) => `
+                    <div class="notification-item ${!notif.read ? 'unread' : ''}" onclick="markAsRead(${index})">
+                        <div><strong>${notif.title}</strong></div>
+                        <div>${notif.text}</div>
+                        <div class="notification-time">${notif.time}</div>
+                    </div>
+                `).join('');
+            }
+
+            modal.classList.add('active');
+        }
+
+        // Закрыть уведомления
+        function closeNotifications() {
+            document.getElementById('notificationsModal').classList.remove('active');
+        }
+
+        // Отметить как прочитанное
+        function markAsRead(index) {
+            if (!notifications[index].read) {
+                notifications[index].read = true;
+                unreadCount = Math.max(0, unreadCount - 1);
+                updateNotificationBadge();
+                saveNotifications();
+                showNotifications(); // Обновляем список
+            }
+        }
+
+        // Сохранить уведомления
+        function saveNotifications() {
+            localStorage.setItem('glukhar_notifications', JSON.stringify(notifications));
+            localStorage.setItem('glukhar_unread', unreadCount);
+        }
+
+        // Загрузить уведомления
+        function loadNotifications() {
+            const saved = localStorage.getItem('glukhar_notifications');
+            const savedUnread = localStorage.getItem('glukhar_unread');
+            
+            if (saved) {
+                notifications = JSON.parse(saved);
+            }
+            if (savedUnread) {
+                unreadCount = parseInt(savedUnread);
+                updateNotificationBadge();
+            }
+        }
+
+        // Показать мои объявления
+        function showMyListings() {
+            alert('Здесь будут ваши объявления');
+        }
+
+        // Вспомогательные функции
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => hideError(elementId), 5000);
+        }
+
+        function hideError(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        function showSuccess(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => hideSuccess(elementId), 3000);
+        }
+
+        function hideSuccess(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        function simulateDelay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Очистка при закрытии
+        window.onbeforeunload = function() {
+            if (messagePollingInterval) {
+                clearInterval(messagePollingInterval);
+            }
+        };
+    </script>
+</body>
+</html>
