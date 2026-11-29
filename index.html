@@ -45,6 +45,7 @@ body{
   transition:background .35s,color .35s;
   -webkit-tap-highlight-color:transparent;
   overflow:hidden;
+  position:fixed;top:0;left:0;right:0;width:100%; /* страница не прокручивается сама, скроллятся только списки */
 }
 button,input,textarea{font-family:inherit;color:inherit}
 button{cursor:pointer}
@@ -54,6 +55,70 @@ img{display:block;max-width:100%}
 /* ============================================================
    ТЕМЫ
    ============================================================ */
+
+/* ===== Material You (Material 3): тональные поверхности, пастельная палитра,
+   крупные скругления, шапка-«плоская», индикатор-таблетка в нижнем меню ===== */
+body[data-theme="material"]{
+  --font:'Roboto','Google Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --primary:#6750A4;--accent:#6750A4;--accent-ink:#FFFFFF;
+  --bg:#FEF7FF;--bg2:#F3EDF7;--text:#1D1B20;--muted:#49454F;
+  --card:#F7F2FA;--border:#E6E0E9;
+  --header:#FEF7FF;--header-text:#1D1B20;
+  --shadow:rgba(103,80,164,.22);--radius:20px;
+  --nav-bg:#F3EDF7;--nav-border:#F3EDF7;--field-bg:#ECE6F0;--sheet-bg:#F3EDF7;
+  --scrim:rgba(29,27,32,.4);--card-radius:16px;
+}
+body[data-theme="material"] .top-header,
+body[data-theme="material"] .search-header{box-shadow:none;border-bottom:none}
+body[data-theme="material"] .search-box{background:#ECE6F0;border-radius:28px;border:none}
+body[data-theme="material"] .ad-card{box-shadow:none;border-color:#E6E0E9}
+body[data-theme="material"] .btn{border-radius:999px;font-weight:600;letter-spacing:.1px}
+body[data-theme="material"] .btn.primary{background:#6750A4;color:#fff}
+body[data-theme="material"] .btn.ghost{border-color:#79747E;color:#6750A4}
+body[data-theme="material"] .bottom-nav{padding-top:10px}
+body[data-theme="material"] .nav-item{color:#49454F;border-radius:16px}
+body[data-theme="material"] .nav-item.active{background:#E8DEF8;color:#1D192B}
+body[data-theme="material"] .nav-plus{
+  background:#EADDFF;color:#21005D;border-radius:18px;width:58px;height:58px;
+  box-shadow:0 3px 8px rgba(103,80,164,.3);
+}
+body[data-theme="material"] .like{background:rgba(254,247,255,.92);color:#49454F}
+body[data-theme="material"] .field input,
+body[data-theme="material"] .field textarea,
+body[data-theme="material"] .input{border-radius:12px;border-color:#79747E;background:#FEF7FF}
+body[data-theme="material"] .sheet{border-radius:28px 28px 0 0}
+body[data-theme="material"] .theme-option{border-radius:20px;background:#ECE6F0;border-color:transparent}
+body[data-theme="material"] .theme-option.active{background:#E8DEF8;border-color:#6750A4}
+
+/* ===== Microsoft Fluent 2: нейтральные серые поверхности, синий акцент,
+   скругление 4–8px, тонкие обводки и мягкие тени, индикатор-полоска ===== */
+body[data-theme="fluent"]{
+  --font:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',sans-serif;
+  --primary:#0F6CBD;--accent:#0F6CBD;--accent-ink:#FFFFFF;
+  --bg:#FAFAFA;--bg2:#F0F0F0;--text:#242424;--muted:#616161;
+  --card:#FFFFFF;--border:#E0E0E0;
+  --header:#FFFFFF;--header-text:#242424;
+  --shadow:rgba(0,0,0,.14);--radius:8px;
+  --nav-bg:#FFFFFF;--nav-border:#E0E0E0;--field-bg:#FFFFFF;--sheet-bg:#FFFFFF;
+  --scrim:rgba(0,0,0,.4);--card-radius:6px;
+}
+body[data-theme="fluent"] .top-header,
+body[data-theme="fluent"] .search-header{border-bottom:1px solid #E0E0E0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+body[data-theme="fluent"] .search-box{background:#F5F5F5;border:1px solid #D1D1D1;border-bottom:2px solid #616161;border-radius:4px}
+body[data-theme="fluent"] .ad-card{box-shadow:0 0 2px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.14);border-color:#E0E0E0}
+body[data-theme="fluent"] .btn{border-radius:4px;font-weight:600}
+body[data-theme="fluent"] .btn.primary{background:#0F6CBD}
+body[data-theme="fluent"] .btn.ghost{border-color:#D1D1D1;color:#242424}
+body[data-theme="fluent"] .nav-item{border-radius:0;color:#616161}
+body[data-theme="fluent"] .nav-item.active{color:#0F6CBD;box-shadow:inset 0 3px 0 #0F6CBD;background:none}
+body[data-theme="fluent"] .nav-plus{background:#0F6CBD;border-radius:8px;box-shadow:0 4px 8px rgba(15,108,189,.35)}
+body[data-theme="fluent"] .like{border-radius:4px;color:#424242}
+body[data-theme="fluent"] .field input,
+body[data-theme="fluent"] .field textarea,
+body[data-theme="fluent"] .input{border-radius:4px;border:1px solid #D1D1D1;border-bottom:2px solid #616161}
+body[data-theme="fluent"] .sheet{border-radius:8px 8px 0 0}
+body[data-theme="fluent"] .theme-option{border-radius:6px;background:#FFFFFF}
+.t-note{display:block;font-size:10px;line-height:1.2;font-weight:600;color:#d63a3a}
 body[data-theme="sun"]{
   --primary:#7a5000;--accent:#f4a900;--accent-ink:#4a3000;
   --bg:#fffbf0;--bg2:#fff3d6;--text:#5a3a00;--muted:#a07a3a;
@@ -1295,7 +1360,9 @@ const THEMES = [
   {id:'sun',      name:'Солнечная',    icon:'☀️'},
   {id:'halloween',name:'Хэллоуин',     icon:'🎃'},
   {id:'skeuo',    name:'Скевоморфизм', icon:'🧊'},
-  {id:'glass',    name:'Жидкое стекло',icon:'💧'},
+  {id:'glass',    name:'Жидкое стекло',icon:'💧', note:'для новых устройств'},
+  {id:'material', name:'Material You', icon:'🎨'},
+  {id:'fluent',   name:'Fluent',       icon:'🪟'},
   {id:'bmw',      name:'BMW',          icon:'🏁'},
   {id:'water',    name:'Водная',       icon:'🌊'},
   {id:'ny',       name:'Новый год',    icon:'🎄'}
@@ -1589,7 +1656,8 @@ function confirmSheet(title, text, okLabel, onOk){
 function openThemeSheet(){
   const grid = THEMES.map(t =>
     '<button class="theme-option ' + (t.id === currentTheme() ? 'active' : '') + '" ' +
-    'data-theme-opt="' + t.id + '"><span class="t-icon">' + t.icon + '</span>' + t.name + '</button>'
+    'data-theme-opt="' + t.id + '"><span class="t-icon">' + t.icon + '</span>' + t.name +
+    (t.note ? '<span class="t-note">' + t.note + '</span>' : '') + '</button>'
   ).join('');
   showSheet('🎨 Выбери тему', '<div class="theme-grid">' + grid + '</div>');
 }
@@ -2348,6 +2416,17 @@ function init(){
 /* Реальная высота экрана: на старых iPhone 100vh включает панели Safari, и низ обрезается */
 function setAppHeight(){ document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); }
 setAppHeight();
+/* Старый Safari сдвигает страницу вверх, когда открывается клавиатура или форма.
+   Возвращаем экран на место при фокусе, уходе с поля и смене размера. */
+function pinTop(){ window.scrollTo(0, 0); document.body.scrollTop = 0; document.documentElement.scrollTop = 0; }
+document.addEventListener('focusin', () => setTimeout(pinTop, 60));
+document.addEventListener('focusout', () => setTimeout(pinTop, 60));
+window.addEventListener('scroll', () => { if(window.pageYOffset) pinTop(); });
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', () => {
+    document.documentElement.style.setProperty('--app-h', window.visualViewport.height + 'px'); pinTop();
+  });
+}
 window.addEventListener('resize', setAppHeight);
 window.addEventListener('orientationchange', () => setTimeout(setAppHeight, 300));
 init();
