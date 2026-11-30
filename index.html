@@ -118,9 +118,83 @@ body[data-theme="fluent"] .field textarea,
 body[data-theme="fluent"] .input{border-radius:4px;border:1px solid #D1D1D1;border-bottom:2px solid #616161}
 body[data-theme="fluent"] .sheet{border-radius:8px 8px 0 0}
 body[data-theme="fluent"] .theme-option{border-radius:6px;background:#FFFFFF}
+.gid-wrap{position:relative}
+.gid-wrap input{padding-right:78px}
+.gid-suffix{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#38BDF8;font-weight:800;font-size:14px;pointer-events:none}
+.gid{color:#38BDF8;font-weight:800;text-transform:none}
+.detail-report{
+  position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:none;
+  background:#fff;border:3px solid #e5484d;color:#e5484d;display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 3px 12px rgba(0,0,0,.35);
+}
+.detail-report:active{transform:scale(.93)}
+.detail-meta{position:relative;cursor:pointer}
+.detail-meta-go{position:absolute;right:2px;top:50%;margin-top:-16px;font-size:28px;line-height:1;color:var(--muted)}
+.detail-meta-info{padding-right:22px}
+.seller-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 0 24px}
+.seller-count{padding:0 16px 4px;font-size:13px;font-weight:700;color:var(--muted)}
 .nick-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
 .copy-btn{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin-left:8px}
 .copy-btn:active{transform:scale(.96)}
+
+/* ===== Новые темы ===== */
+body[data-theme="dark"]{
+  --primary:#4C8DFF;--accent:#4C8DFF;--accent-ink:#FFFFFF;
+  --bg:#0F1115;--bg2:#171A21;--text:#E6E8EE;--muted:#9AA3B2;
+  --card:#171A21;--border:#272B35;
+  --header:#171A21;--header-text:#E6E8EE;--shadow:rgba(0,0,0,.5);
+  --nav-bg:#12151B;--nav-border:#272B35;--field-bg:#1B1F27;--sheet-bg:#171A21;--scrim:rgba(0,0,0,.6);
+}
+body[data-theme="sakura"]{
+  --primary:#EC4899;--accent:#EC4899;--accent-ink:#FFFFFF;
+  --bg:#FFF5F8;--bg2:#FFE6EE;--text:#5A2A3C;--muted:#A06A80;
+  --card:#FFFFFF;--border:#F8D0DE;
+  --header:linear-gradient(135deg,#F9A8C9,#F472B6);--header-text:#4A1F31;--shadow:rgba(236,72,153,.28);
+  --nav-bg:#FFF0F5;--nav-border:#F8D0DE;--field-bg:#FFFFFF;--sheet-bg:#FFF5F8;--card-radius:14px;
+}
+body[data-theme="cyber"]{
+  --primary:#FF2E97;--accent:#00E5FF;--accent-ink:#07101A;
+  --bg:#0B0720;--bg2:#150B33;--text:#E8E3FF;--muted:#9C8FD0;
+  --card:#150B33;--border:#3A1E78;
+  --header:linear-gradient(135deg,#1A0B45,#FF2E97);--header-text:#FFFFFF;--shadow:rgba(0,229,255,.35);
+  --nav-bg:#0F0828;--nav-border:#3A1E78;--field-bg:#1A0F40;--sheet-bg:#150B33;--scrim:rgba(5,0,20,.7);
+}
+body[data-theme="cyber"] .ad-card{box-shadow:0 0 12px rgba(255,46,151,.22)}
+body[data-theme="cyber"] .ad-price{color:#00E5FF}
+body[data-theme="cyber"] .nav-plus{box-shadow:0 0 18px rgba(0,229,255,.65)}
+body[data-theme="sunset"]{
+  --primary:#F2542D;--accent:#F2542D;--accent-ink:#FFFFFF;
+  --bg:#FFF7F0;--bg2:#FFE9D6;--text:#4A2318;--muted:#A66A55;
+  --card:#FFFFFF;--border:#FAD7C0;
+  --header:linear-gradient(135deg,#F857A6,#FF5858 55%,#FFA751);--header-text:#FFFFFF;--shadow:rgba(242,84,45,.3);
+  --nav-bg:#FFF3E9;--nav-border:#FAD7C0;--field-bg:#FFFFFF;--sheet-bg:#FFF7F0;
+}
+body[data-theme="mint"]{
+  --primary:#0D9488;--accent:#0D9488;--accent-ink:#FFFFFF;
+  --bg:#F2FBF8;--bg2:#DFF5EE;--text:#0F3D36;--muted:#4F8A80;
+  --card:#FFFFFF;--border:#C7EBE1;
+  --header:linear-gradient(135deg,#2DD4BF,#0D9488);--header-text:#FFFFFF;--shadow:rgba(13,148,136,.28);
+  --nav-bg:#EAF8F4;--nav-border:#C7EBE1;--field-bg:#FFFFFF;--sheet-bg:#F2FBF8;
+}
+body[data-theme="coffee"]{
+  --primary:#5B3A29;--accent:#8B5A3C;--accent-ink:#FFFFFF;
+  --bg:#FAF5EF;--bg2:#EFE4D6;--text:#3E2A1E;--muted:#8C6F5A;
+  --card:#FFFDF9;--border:#E3D3C0;
+  --header:#5B3A29;--header-text:#FBEFE2;--shadow:rgba(91,58,41,.25);
+  --nav-bg:#FFFAF3;--nav-border:#E3D3C0;--field-bg:#FFFDF9;--sheet-bg:#FAF5EF;
+}
+body[data-theme="terminal"]{
+  --font:'Courier New',ui-monospace,Menlo,Consolas,monospace;
+  --primary:#39FF14;--accent:#39FF14;--accent-ink:#031003;
+  --bg:#050A05;--bg2:#0B140B;--text:#7CFF7C;--muted:#3FAE3F;
+  --card:#0B140B;--border:#1F4A1F;
+  --header:#0B140B;--header-text:#7CFF7C;--shadow:rgba(57,255,20,.25);
+  --nav-bg:#070D07;--nav-border:#1F4A1F;--field-bg:#0B140B;--sheet-bg:#0B140B;--scrim:rgba(0,0,0,.7);
+  --card-radius:2px;--radius:4px;
+}
+body[data-theme="terminal"] .btn,
+body[data-theme="terminal"] .nav-plus,
+body[data-theme="terminal"] .theme-option{border-radius:3px}
 .t-note{display:block;font-size:10px;line-height:1.2;font-weight:600;color:#d63a3a}
 body[data-theme="sun"]{
   --primary:#7a5000;--accent:#f4a900;--accent-ink:#4a3000;
@@ -940,8 +1014,8 @@ body[data-theme="glass"] .toast{
             <input type="text" id="regSurname" placeholder="Введите фамилию" maxlength="30" autocomplete="family-name">
           </div>
           <div class="field">
-            <label for="regNick">Ник *</label>
-            <input type="text" id="regNick" placeholder="например, barsik_05" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+            <label for="regNick"><span class="gid">GluharID</span> (ник) *</label>
+            <div class="gid-wrap"><input type="text" id="regNick" placeholder="например, barsik_05" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20"><span class="gid-suffix">#Gl-iD</span></div>
             <div class="hint" id="hintNick">3–20 символов: буквы a–z, цифры, _ . -</div>
           </div>
           <div class="field">
@@ -964,8 +1038,8 @@ body[data-theme="glass"] .toast{
         <div class="reg-sub">Войдите в Глухарь Маркет</div>
         <form id="loginForm" novalidate>
           <div class="field">
-            <label for="loginEmail">Ник</label>
-            <input type="text" id="loginEmail" placeholder="ваш ник" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <label for="loginEmail"><span class="gid">GluharID</span> (ник)</label>
+            <input type="text" id="loginEmail" placeholder="ваш GluharID" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
           </div>
           <div class="field">
             <label for="loginPassword">Пароль</label>
@@ -1068,13 +1142,15 @@ body[data-theme="glass"] .toast{
   <!-- ДЕТАЛИ -->
   <section class="overlay" id="screenDetail" aria-label="Объявление">
     <button class="detail-close" id="detailClose" aria-label="Закрыть">←</button>
+    <button class="detail-report" id="detailReport" aria-label="Пожаловаться на объявление">🚩</button>
     <div class="detail-scroll" id="detailScroll">
       <div class="detail-hero"><img id="detailPhoto" alt=""></div>
       <div class="detail-body">
         <div class="detail-title" id="detailTitle">—</div>
         <div class="detail-price" id="detailPrice">—</div>
         <div class="detail-desc" id="detailDesc"></div>
-        <div class="detail-meta">
+        <div class="detail-meta" id="detailMeta" data-seller="" role="button" tabindex="0">
+          <span class="detail-meta-go">›</span>
           <div class="detail-meta-avatar" id="detailAvatar">?</div>
           <div class="detail-meta-info">
             <div class="detail-meta-name name-row" style="justify-content:flex-start"><span id="detailAuthor">—</span><span class="presence" id="detailPresence"></span></div>
@@ -1100,6 +1176,15 @@ body[data-theme="glass"] .toast{
       <input type="text" id="chatInput" placeholder="Написать сообщение…" aria-label="Сообщение">
       <button class="send-btn" id="chatSend" aria-label="Отправить">➤</button>
     </div>
+  </section>
+
+  <!-- ПРОФИЛЬ ПРОДАВЦА -->
+  <section class="overlay" id="sellerBox" aria-label="Профиль продавца">
+    <div class="chat-header">
+      <button class="back-btn" id="sellerBack" aria-label="Назад">←</button>
+      <div class="chat-head-text"><div class="name">Профиль продавца</div></div>
+    </div>
+    <div class="seller-scroll" id="sellerBody"></div>
   </section>
 
   <!-- ШТОРКА -->
@@ -1190,6 +1275,7 @@ async function loadRemote(){
   renderFeed(); updateFavBadge();
   if(currentScreen === 'screenFavorites') renderFavorites();
   if(currentScreen === 'screenAccount') renderAccount();
+  if(sellerOpen) renderSeller();
   updatePresenceUI();
 }
 /* Realtime: несколько изменений подряд сливаем в одну перезагрузку (не качаем всю ленту на каждое) */
@@ -1373,6 +1459,13 @@ const THEMES = [
   {id:'glass',    name:'Жидкое стекло',icon:'💧', note:'для новых устройств'},
   {id:'material', name:'Material You', icon:'🎨'},
   {id:'fluent',   name:'Fluent',       icon:'🪟'},
+  {id:'dark',     name:'Тёмная',       icon:'🌙'},
+  {id:'sakura',   name:'Сакура',       icon:'🌸'},
+  {id:'cyber',    name:'Киберпанк',    icon:'🌆'},
+  {id:'sunset',   name:'Закат',        icon:'🌇'},
+  {id:'mint',     name:'Мята',         icon:'🍃'},
+  {id:'coffee',   name:'Кофе',         icon:'☕'},
+  {id:'terminal', name:'Терминал',     icon:'👾'},
   {id:'bmw',      name:'BMW',          icon:'🏁'},
   {id:'water',    name:'Водная',       icon:'🌊'},
   {id:'ny',       name:'Новый год',    icon:'🎄'}
@@ -1618,6 +1711,8 @@ function openDetail(adId){
   $('detailSub').textContent = [ad.city, timeStr(ad.createdAt)].filter(Boolean).join(' · ');
 
   renderDetailActions(ad);
+  $('detailMeta').dataset.seller = ad.authorEmail || '';
+  $('detailReport').style.display = (me && ad.authorEmail === me.email) ? 'none' : 'flex'; // на своё жаловаться нельзя
   $('detailScroll').scrollTop = 0;
   $('screenDetail').classList.add('open');
   if(!detailOpen){ detailOpen = true; pushLayer(closeDetail); }
@@ -1690,6 +1785,45 @@ function openActions(adId){
    ЧАТ
    ============================================================ */
 let currentChatId = null;
+/* ---------- профиль продавца (по нажатию на продавца в объявлении) ---------- */
+let sellerOpen = false, currentSellerEmail = null;
+function renderSeller(){
+  const email = currentSellerEmail;
+  if(!email) return;
+  const u = profCache[email] || null;
+  const list = sortedAds().filter(a => a.authorEmail === email && !a.hidden);
+  const name = u ? ([u.name, u.surname].filter(Boolean).join(' ') || u.name) : ((list[0] && list[0].author) || 'Продавец');
+  const nick = u ? nickOf(u) : String(email).split('@')[0];
+  const hasAv = !!(u && u.avatar);
+  $('sellerBody').innerHTML =
+    '<div class="avatar-block">' +
+      '<div class="avatar"' + (hasAv ? ' style="background-image:url(&quot;' + escapeHtml(photoUrl(u.avatar)) + '&quot;)"' : '') + '>' +
+        (hasAv ? '' : escapeHtml(name.charAt(0).toUpperCase())) + '</div>' +
+      '<div class="name-row"><div class="full-name">' + escapeHtml(name) + '</div>' +
+        '<span class="presence" data-presence="' + escapeHtml(email) + '"></span></div>' +
+      '<div class="status nick-row"><span>' + escapeHtml(gidText(nick)) + '</span>' +
+        '<button class="copy-btn" data-copy-nick="' + escapeHtml(gidText(nick)) + '">Скопировать</button></div>' +
+    '</div>' +
+    '<div class="seller-count">Объявлений: ' + list.length + '</div>' +
+    (list.length
+      ? '<div class="feed">' + list.map(cardHTML).join('') + '</div>'
+      : emptyState('📭', 'Пока нет объявлений', 'У этого продавца нет активных объявлений.'));
+  updatePresenceUI();
+}
+function openSeller(email){
+  if(!email) return;
+  currentSellerEmail = email;
+  renderSeller();
+  $('sellerBody').scrollTop = 0;
+  $('sellerBox').classList.add('open');
+  if(!sellerOpen){ sellerOpen = true; pushLayer(closeSeller); }
+}
+function closeSeller(){
+  $('sellerBox').classList.remove('open');
+  sellerOpen = false;
+  currentSellerEmail = null;
+}
+
 let chatOpen = false;
 
 function openChatWithAd(adId){
@@ -2015,8 +2149,8 @@ function renderAccount(){
         // статус сразу справа от имени; текст ставит updatePresenceUI()
         '<span class="presence" data-presence="' + escapeHtml(me.email) + '"></span>' +
       '</div>' +
-      '<div class="status nick-row"><span>@' + escapeHtml(nickOf(me)) + '</span>' +
-        '<button class="copy-btn" data-copy-nick="' + escapeHtml(nickOf(me)) + '">Скопировать</button></div>' +
+      '<div class="status nick-row"><span>' + escapeHtml(gidText(nickOf(me))) + '</span>' +
+        '<button class="copy-btn" data-copy-nick="' + escapeHtml(gidText(nickOf(me))) + '">Скопировать</button></div>' +
     '</div>' +
     '<div class="panel"><h3>Мои объявления <span class="count">' + myAds.length + '</span></h3>' + adsHtml + '</div>' +
     '<div class="panel"><h3>Сообщения <span class="count">' + chats.length + '</span></h3>' + chatsHtml + '</div>' +
@@ -2132,6 +2266,9 @@ async function boot(){
    Письма на него не отправляются (подтверждение почты выключено). Если первый домен
    Supabase не примет, пробуется следующий. */
 const NICK_DOMAINS = ['gluhar-market.app', 'mailinator.com'];
+const GID_SUFFIX = '#Gl-iD';
+function gidText(nick){ return nick + GID_SUFFIX; }              // так ID показывается людям: barsik_05#Gl-iD
+function stripGid(v){ return String(v || '').replace(/#gl-id$/i, ''); } // если суффикс ввели сами — убираем
 function isNick(v){ return /^[a-z0-9_.-]{3,20}$/.test(v); }
 function nickOf(u){ return u ? (u.nick || String(u.email || '').split('@')[0]) : ''; }
 function copyText(text){
@@ -2160,6 +2297,12 @@ $('backFromFav').addEventListener('click', closeTopLayer);
 $('backFromCreate').addEventListener('click', closeTopLayer);
 $('backFromAccount').addEventListener('click', closeTopLayer);
 $('detailClose').addEventListener('click', closeTopLayer);
+$('sellerBack').addEventListener('click', closeTopLayer);
+$('detailReport').addEventListener('click', () => {
+  if(!currentAdId) return;
+  if(!me){ requireLogin(); return; }
+  reportAd(currentAdId);
+});
 $('chatBack').addEventListener('click', closeTopLayer);
 
 $('searchInput').addEventListener('input', renderFeed);
@@ -2200,8 +2343,16 @@ document.addEventListener('click', e => {
   const chatRow = t.closest('[data-chat]');
   if(chatRow){ e.preventDefault(); openChat(chatRow.dataset.chat); return; }
 
+  const sellerBtn = t.closest('[data-seller]');
+  if(sellerBtn){ e.preventDefault(); openSeller(sellerBtn.dataset.seller); return; }
+
   const openRow = t.closest('[data-ad-open]');
-  if(openRow){ e.preventDefault(); openDetail(openRow.dataset.adOpen); return; }
+  if(openRow){
+    e.preventDefault();
+    if(sellerOpen) closeTopLayer(); // из профиля продавца возвращаемся к объявлению
+    openDetail(openRow.dataset.adOpen);
+    return;
+  }
 
   const hideBtn = t.closest('[data-hide]');
   if(hideBtn){ e.preventDefault(); hideAd(hideBtn.dataset.hide); closeTopLayer(); renderFeed(); toast('Скрыто из ленты'); return; }
@@ -2403,7 +2554,7 @@ $('regName').addEventListener('input', e => {
 });
 $('regNick').addEventListener('input', e => {
   const hint = $('hintNick');
-  const val = e.target.value.trim().toLowerCase();
+  const val = stripGid(e.target.value.trim().toLowerCase());
   if(!val){ hint.textContent = '3–20 символов: буквы a–z, цифры, _ . -'; hint.className = 'hint'; }
   else if(!isNick(val)){ hint.textContent = 'Только a–z, цифры, _ . - (3–20 символов)'; hint.className = 'hint error'; }
   else { hint.textContent = '✓'; hint.className = 'hint ok'; }
@@ -2420,7 +2571,7 @@ $('regForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('regName').value.trim();
   const surname = $('regSurname').value.trim();
-  const nick = $('regNick').value.trim().toLowerCase();
+  const nick = stripGid($('regNick').value.trim().toLowerCase());
   const realEmail = ''; // почта при регистрации больше не нужна
   let email = realEmail || (nick + '@' + NICK_DOMAINS[0]);
   const password = $('regPassword').value;
@@ -2428,14 +2579,14 @@ $('regForm').addEventListener('submit', async e => {
   msg.textContent = '';
 
   if(name.length < 2){ msg.textContent = 'Введите имя (мин. 2 символа)'; return; }
-  if(!isNick(nick)){ msg.textContent = 'Ник: 3–20 символов, только a–z, цифры, _ . -'; return; }
+  if(!isNick(nick)){ msg.textContent = 'GluharID (ник): 3–20 символов, только a–z, цифры, _ . -'; return; }
   if(password.length < 8){ msg.textContent = 'Пароль должен быть от 8 символов'; return; }
 
   const btn = $('regSubmitBtn');
   btn.disabled = true;
   // ник должен быть свободен
   const taken = await sb.from('profiles').select('id').eq('nick', nick).maybeSingle();
-  if(taken.data){ btn.disabled = false; msg.textContent = 'Этот ник уже занят'; return; }
+  if(taken.data){ btn.disabled = false; msg.textContent = 'Этот GluharID уже занят'; return; }
   const signUp = () => sb.auth.signUp({email: email, password: password, options: {data: {name: name, surname: surname, nick: nick}}});
   let res = await signUp();
   if(res.error && !realEmail && /invalid/i.test(res.error.message)){
@@ -2448,7 +2599,7 @@ $('regForm').addEventListener('submit', async e => {
   const {data, error} = res;
   if(error){
     btn.disabled = false;
-    msg.textContent = /regist/i.test(error.message) ? 'Этот ник уже занят' : error.message;
+    msg.textContent = /regist/i.test(error.message) ? 'Этот GluharID уже занят' : error.message;
     return;
   }
   if(!data.session){
@@ -2481,13 +2632,13 @@ $('regForm').addEventListener('submit', async e => {
    ============================================================ */
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const ident = $('loginEmail').value.trim().toLowerCase(); // ник или email
+  const ident = stripGid($('loginEmail').value.trim().toLowerCase()); // GluharID (с #Gl-iD или без) или старый email
   let email = ident;
   const password = $('loginPassword').value;
   const msg = $('loginMsg');
   msg.textContent = '';
 
-  if(!ident){ msg.textContent = 'Введите ник'; return; }
+  if(!ident){ msg.textContent = 'Введите GluharID (ник)'; return; }
   if(!password){ msg.textContent = 'Введите пароль'; return; }
 
   const btn = $('loginSubmitBtn');
@@ -2495,11 +2646,11 @@ $('loginForm').addEventListener('submit', async e => {
   if(ident.indexOf('@') < 0){
     // вход по нику: находим адрес этого ника в профилях
     const f = await sb.from('profiles').select('email').eq('nick', ident).maybeSingle();
-    if(!f.data){ btn.disabled = false; msg.textContent = 'Неверный ник или пароль'; return; }
+    if(!f.data){ btn.disabled = false; msg.textContent = 'Неверный GluharID или пароль'; return; }
     email = f.data.email;
   }
   const {data, error} = await sb.auth.signInWithPassword({email: email, password: password});
-  if(error){ btn.disabled = false; msg.textContent = 'Неверный ник или пароль'; return; }
+  if(error){ btn.disabled = false; msg.textContent = 'Неверный GluharID или пароль'; return; }
   await loadRemote();
   btn.disabled = false;
   let user = profCache[email];
