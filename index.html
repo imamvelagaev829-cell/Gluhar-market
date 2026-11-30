@@ -1171,23 +1171,30 @@ let adsCache = [], profCache = {};
 function rowToAd(r){
   return {id:r.id, photo:r.photo, price:Number(r.price), title:r.title, city:r.city || '',
     desc:r.descr, author:r.author, authorEmail:r.author_email,
-    createdAt:Number(r.created_at), updatedAt:r.updated_at, public:true};
+    createdAt:Number(r.created_at), updatedAt:r.updated_at, public:true, hidden:!!r.hidden};
 }
 async function loadRemote(){
-  const [a, p] = await Promise.all([
-    sb.from('ads').select('*').order('created_at', {ascending:false}),
-    sb.from('profiles').select('*')
-  ]);
-  if(a.data) adsCache = a.data.map(rowToAd);
-  if(p.data){
-    profCache = {};
-    p.data.forEach(x => { profCache[x.email] = {id:x.id, email:x.email, name:x.name, surname:x.surname || '', avatar:x.avatar, nick:x.nick || ''}; });
+  try{
+    const [a, p] = await Promise.all([
+      sb.from('ads').select('*').order('created_at', {ascending:false}),
+      sb.from('profiles').select('*')
+    ]);
+    if(a.data) adsCache = a.data.map(rowToAd);
+    if(p.data){
+      profCache = {};
+      p.data.forEach(x => { profCache[x.email] = {id:x.id, email:x.email, name:x.name, surname:x.surname || '', avatar:x.avatar, nick:x.nick || ''}; });
+    }
+  }catch(e){
+    return; // нет сети: остаёмся на уже загруженных данных, повторим, когда сеть вернётся
   }
   renderFeed(); updateFavBadge();
   if(currentScreen === 'screenFavorites') renderFavorites();
   if(currentScreen === 'screenAccount') renderAccount();
   updatePresenceUI();
 }
+/* Realtime: несколько изменений подряд сливаем в одну перезагрузку (не качаем всю ленту на каждое) */
+let reloadTimer = null;
+function scheduleReload(){ clearTimeout(reloadTimer); reloadTimer = setTimeout(loadRemote, 800); }
 function getAds(){ return adsCache; }
 function sortedAds(){ return adsCache.slice().sort((a,b) => (b.createdAt||0) - (a.createdAt||0)); }
 function getAd(id){ return getAds().find(a => a.id === id) || null; }
@@ -1475,7 +1482,7 @@ function finishAuth(user, message){
   me = user;
   writeStr(K.current, user.email);
   trackMe(); // сразу «В сети»
-  startMessages(); ensureNotifPermission();
+  startMessages(); ensureNotifPermission(); migrateMyPhotos();
   mergeGuestFavs();
   resetNav();
   setScreen('screenHome');
@@ -1549,7 +1556,7 @@ function emptyState(icon, title, text){
 
 function visibleAds(){
   const hidden = hiddenAds();
-  return sortedAds().filter(a => a.public !== false && !hidden.includes(a.id));
+  return sortedAds().filter(a => a.public !== false && !a.hidden && !hidden.includes(a.id));
 }
 function matches(ad, q){
   if(!q) return true;
@@ -1749,7 +1756,8 @@ async function sendMessage(){
   const text = $('chatInput').value.trim();
   if(!text) return;
   ensureNotifPermission();
-  if(!(await hasSession())) return;
+  $('chatInput').value = ''; // очищаем сразу, чтобы двойной тап не отправил дважды
+  if(!(await hasSession())){ $('chatInput').value = text; return; }
   const row = {
     id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
     chat_id: chat.id, ad_id: chat.adId, ad_title: chat.adTitle, ad_price: chat.adPrice || 0,
@@ -1757,7 +1765,6 @@ async function sendMessage(){
     seller_email: chat.sellerEmail, seller_name: chat.sellerName,
     sender_email: me.email, body: text, created_at: Date.now()
   };
-  $('chatInput').value = '';
   seenMsg.add(row.id); msgRows.push(row); rebuildChats(); renderChat(); // сразу показываем у себя
   const res = await sb.from('messages').insert(row);
   if(res.error){
@@ -1809,6 +1816,51 @@ function compressImage(file, maxSide, maxBytes){
 /* ============================================================
    СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ОБЪЯВЛЕНИЯ
    ============================================================ */
+/* ---------- фото: Supabase Storage (бакет photos) ----------
+   В базе хранится только ссылка, сама картинка лежит в хранилище и кешируется браузером. */
+const PHOTO_BUCKET = 'photos';
+function dataUrlToBlob(d){
+  const m = /^data:([^;]+);base64,(.*)$/.exec(d);
+  if(!m) throw new Error('bad image');
+  const bin = atob(m[2]), arr = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type: m[1]});
+}
+async function uploadPhoto(dataUrl){
+  const blob = dataUrlToBlob(dataUrl);
+  const ext = blob.type === 'image/png' ? 'png' : 'jpg';
+  const path = me.id + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const up = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, {contentType: blob.type, cacheControl: '31536000'});
+  if(up.error) throw up.error;
+  return sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+function photoPath(url){
+  const key = '/object/public/' + PHOTO_BUCKET + '/';
+  const i = String(url || '').indexOf(key);
+  return i < 0 ? null : decodeURIComponent(String(url).slice(i + key.length).split('?')[0]);
+}
+function removePhoto(url){ // удаляем старый файл (если это наша ссылка), ошибки не важны
+  const path = photoPath(url);
+  if(path) sb.storage.from(PHOTO_BUCKET).remove([path]).then(() => {}, () => {});
+}
+/* Старые объявления с фото внутри базы переносим в хранилище (по одному, в фоне, только свои) */
+let migrating = false;
+async function migrateMyPhotos(){
+  if(migrating || !me) return;
+  migrating = true;
+  try{
+    const mine = adsCache.filter(a => a.authorEmail === me.email && String(a.photo).indexOf('data:') === 0);
+    for(let k = 0; k < mine.length; k++){
+      try{
+        const url = await uploadPhoto(mine[k].photo);
+        const r = await sb.from('ads').update({photo: url}).eq('id', mine[k].id);
+        if(r.error) removePhoto(url);
+      }catch(e){}
+    }
+    if(mine.length) scheduleReload();
+  } finally { migrating = false; }
+}
+
 let pendingPhoto = null;
 let editingId = null;
 
@@ -1862,6 +1914,7 @@ function deleteAd(adId){
     'Удалить', async () => {
       const del = await sb.from('ads').delete().eq('id', adId);
       if(del.error){ toast('Не удалось удалить'); return; }
+      removePhoto(ad.photo);
       await loadRemote();
       const favMap = favsMap();
       Object.keys(favMap).forEach(k => {
@@ -1876,12 +1929,31 @@ function deleteAd(adId){
       if(detailOpen && currentAdId === adId) closeTopLayer();
     });
 }
+/* ---------- жалобы ----------
+   Жалоба уходит в таблицу reports. Одна жалоба от одного человека на объявление.
+   После 3 разных жалоб база сама скрывает объявление из ленты (автору оно остаётся
+   видно с пометкой). Жалобы смотрит владелец: Supabase -> Table Editor -> reports. */
+const REPORT_REASONS = ['Мошенничество', 'Запрещённый товар', 'Спам или реклама', 'Неприличное фото или текст', 'Другое'];
 function reportAd(adId){
-  let reports = read(K.reports, []);
-  if(!Array.isArray(reports)) reports = [];
-  reports.push({adId: adId, by: me ? me.email : 'guest', ts: Date.now()});
-  write(K.reports, reports);
-  toast('Жалоба отправлена');
+  const id = escapeHtml(adId);
+  showSheet('🚩 Причина жалобы', REPORT_REASONS.map(r =>
+    '<button class="sheet-item" data-report-ad="' + id + '" data-report-reason="' + escapeHtml(r) + '">' + escapeHtml(r) + '</button>'
+  ).join(''));
+}
+async function sendReport(adId, reason){
+  if(!me){ requireLogin(); return; }
+  const ad = getAd(adId);
+  if(!ad) return;
+  if(ad.authorEmail === me.email){ toast('Это ваше объявление'); return; }
+  if(!(await hasSession())) return;
+  const res = await sb.from('reports').insert({ad_id: adId, ad_title: ad.title, reporter_email: me.email, reason: reason, created_at: Date.now()});
+  if(res.error){
+    if(res.error.code === '23505'){ toast('Вы уже жаловались на это объявление'); return; }
+    toast('Не удалось отправить жалобу');
+    if(isAuthError(res.error)) sessionLost();
+    return;
+  }
+  toast('Спасибо! Жалоба отправлена 🙏');
 }
 
 /* ============================================================
@@ -1913,7 +1985,7 @@ function renderAccount(){
           '<img class="mini-thumb" src="' + escapeHtml(a.photo) + '" alt="">' +
           '<div class="mini-text">' +
             '<div class="mini-title">' + escapeHtml(a.title) + '</div>' +
-            '<div class="mini-sub">' + money(a.price) + ' ₽</div>' +
+            '<div class="mini-sub">' + money(a.price) + ' ₽' + (a.hidden ? ' · 🚫 скрыто после жалоб' : '') + '</div>' +
           '</div>' +
           '<button class="mini-more" data-more="' + escapeHtml(a.id) + '" aria-label="Действия">⋯</button>' +
         '</div>').join('')
@@ -2045,10 +2117,12 @@ async function boot(){
       me = prof; updateChrome(); renderFeed();
       if(fresh) toast('Почта подтверждена ✅');
       startMessages();
+      migrateMyPhotos();
     }
   }
   startPresence();
-  sb.channel('ads-live').on('postgres_changes', {event:'*', schema:'public', table:'ads'}, loadRemote).subscribe();
+  window.addEventListener('online', loadRemote); // сеть вернулась — подтягиваем свежее
+  sb.channel('ads-live').on('postgres_changes', {event:'*', schema:'public', table:'ads'}, scheduleReload).subscribe();
 }
 
 /* ============================================================
@@ -2133,7 +2207,14 @@ document.addEventListener('click', e => {
   if(hideBtn){ e.preventDefault(); hideAd(hideBtn.dataset.hide); closeTopLayer(); renderFeed(); toast('Скрыто из ленты'); return; }
 
   const reportBtn = t.closest('[data-report]');
-  if(reportBtn){ e.preventDefault(); reportAd(reportBtn.dataset.report); closeTopLayer(); return; }
+  const reasonBtn = t.closest('[data-report-reason]');
+  if(reasonBtn){ e.preventDefault(); const aid = reasonBtn.dataset.reportAd, why = reasonBtn.dataset.reportReason; closeTopLayer(); sendReport(aid, why); return; }
+  if(reportBtn){
+    e.preventDefault();
+    if(!me){ closeTopLayer(); requireLogin(); return; }
+    reportAd(reportBtn.dataset.report); // меняем содержимое окна на выбор причины
+    return;
+  }
 
   const themeOpt = t.closest('[data-theme-opt]');
   if(themeOpt){
@@ -2234,7 +2315,18 @@ $('adForm').addEventListener('submit', async e => {
   const btn = $('adSubmitBtn');
   btn.disabled = true;
   if(!(await hasSession())){ btn.disabled = false; return; }
-  const row = {photo: pendingPhoto, price: price, title: title, city: city, descr: desc,
+  let photoUrl = pendingPhoto;
+  const oldPhoto = editingId ? (getAd(editingId) || {}).photo : null;
+  if(String(pendingPhoto).indexOf('data:') === 0){ // новое фото — грузим в хранилище
+    try{ photoUrl = await uploadPhoto(pendingPhoto); }
+    catch(err){
+      btn.disabled = false;
+      msg.textContent = 'Не удалось загрузить фото: ' + (err.message || 'ошибка');
+      if(isAuthError(err)) sessionLost();
+      return;
+    }
+  }
+  const row = {photo: photoUrl, price: price, title: title, city: city, descr: desc,
     author: fullAuthor, updated_at: Date.now()};
   let res;
   if(editingId){
@@ -2247,10 +2339,12 @@ $('adForm').addEventListener('submit', async e => {
   }
   btn.disabled = false;
   if(res.error){
+    if(photoUrl !== pendingPhoto) removePhoto(photoUrl); // не оставляем «сироту» в хранилище
     msg.textContent = 'Не удалось сохранить: ' + res.error.message;
     if(isAuthError(res.error)) sessionLost();
     return;
   }
+  if(oldPhoto && oldPhoto !== photoUrl) removePhoto(oldPhoto);
   await loadRemote();
   if(city) writeStr(K.city, city);
 
