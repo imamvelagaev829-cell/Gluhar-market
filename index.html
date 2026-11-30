@@ -945,11 +945,6 @@ body[data-theme="glass"] .toast{
             <div class="hint" id="hintNick">3–20 символов: буквы a–z, цифры, _ . -</div>
           </div>
           <div class="field">
-            <label for="regEmail">Email (необязательно)</label>
-            <input type="email" id="regEmail" placeholder="можно не указывать" autocomplete="email" inputmode="email">
-            <div class="hint" id="hintEmail"></div>
-          </div>
-          <div class="field">
             <label for="regPassword">Пароль *</label>
             <input type="password" id="regPassword" placeholder="Минимум 8 символов" autocomplete="new-password">
             <div class="hint" id="hintPassword">Пароль от 8 символов (цифры и буквы)</div>
@@ -969,8 +964,8 @@ body[data-theme="glass"] .toast{
         <div class="reg-sub">Войдите в Глухарь Маркет</div>
         <form id="loginForm" novalidate>
           <div class="field">
-            <label for="loginEmail">Ник или email</label>
-            <input type="text" id="loginEmail" placeholder="ник или example@mail.com" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <label for="loginEmail">Ник</label>
+            <input type="text" id="loginEmail" placeholder="ваш ник" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
           </div>
           <div class="field">
             <label for="loginPassword">Пароль</label>
@@ -2312,13 +2307,6 @@ $('regName').addEventListener('input', e => {
   if(e.target.value.trim().length >= 2){ hint.textContent = '✓'; hint.className = 'hint ok'; }
   else { hint.textContent = 'Обязательное поле (мин. 2 символа)'; hint.className = 'hint error'; }
 });
-$('regEmail').addEventListener('input', e => {
-  const hint = $('hintEmail');
-  const val = e.target.value.trim();
-  if(!val){ hint.textContent = ''; hint.className = 'hint'; }
-  else if(!isEmail(val)){ hint.textContent = 'Некорректный email'; hint.className = 'hint error'; }
-  else { hint.textContent = '✓'; hint.className = 'hint ok'; }
-});
 $('regNick').addEventListener('input', e => {
   const hint = $('hintNick');
   const val = e.target.value.trim().toLowerCase();
@@ -2339,7 +2327,7 @@ $('regForm').addEventListener('submit', async e => {
   const name = $('regName').value.trim();
   const surname = $('regSurname').value.trim();
   const nick = $('regNick').value.trim().toLowerCase();
-  const realEmail = $('regEmail').value.trim().toLowerCase(); // необязательно
+  const realEmail = ''; // почта при регистрации больше не нужна
   let email = realEmail || (nick + '@' + NICK_DOMAINS[0]);
   const password = $('regPassword').value;
   const msg = $('regMsg');
@@ -2347,7 +2335,6 @@ $('regForm').addEventListener('submit', async e => {
 
   if(name.length < 2){ msg.textContent = 'Введите имя (мин. 2 символа)'; return; }
   if(!isNick(nick)){ msg.textContent = 'Ник: 3–20 символов, только a–z, цифры, _ . -'; return; }
-  if(realEmail && !isEmail(realEmail)){ msg.textContent = 'Некорректный email (или оставьте поле пустым)'; return; }
   if(password.length < 8){ msg.textContent = 'Пароль должен быть от 8 символов'; return; }
 
   const btn = $('regSubmitBtn');
@@ -2367,7 +2354,7 @@ $('regForm').addEventListener('submit', async e => {
   const {data, error} = res;
   if(error){
     btn.disabled = false;
-    msg.textContent = /regist/i.test(error.message) ? (realEmail ? 'Этот email уже зарегистрирован' : 'Этот ник уже занят') : error.message;
+    msg.textContent = /regist/i.test(error.message) ? 'Этот ник уже занят' : error.message;
     return;
   }
   if(!data.session){
@@ -2387,8 +2374,6 @@ $('regForm').addEventListener('submit', async e => {
   resetRegAvatar();
   $('hintName').textContent = 'Обязательное поле';
   $('hintName').className = 'hint';
-  $('hintEmail').textContent = '';
-  $('hintEmail').className = 'hint';
   $('hintNick').textContent = '3–20 символов: буквы a–z, цифры, _ . -';
   $('hintNick').className = 'hint';
   $('hintPassword').textContent = 'Пароль от 8 символов (цифры и буквы)';
@@ -2408,7 +2393,7 @@ $('loginForm').addEventListener('submit', async e => {
   const msg = $('loginMsg');
   msg.textContent = '';
 
-  if(!ident){ msg.textContent = 'Введите ник или email'; return; }
+  if(!ident){ msg.textContent = 'Введите ник'; return; }
   if(!password){ msg.textContent = 'Введите пароль'; return; }
 
   const btn = $('loginSubmitBtn');
@@ -2420,7 +2405,7 @@ $('loginForm').addEventListener('submit', async e => {
     email = f.data.email;
   }
   const {data, error} = await sb.auth.signInWithPassword({email: email, password: password});
-  if(error){ btn.disabled = false; msg.textContent = 'Неверный ник/email или пароль'; return; }
+  if(error){ btn.disabled = false; msg.textContent = 'Неверный ник или пароль'; return; }
   await loadRemote();
   btn.disabled = false;
   let user = profCache[email];
