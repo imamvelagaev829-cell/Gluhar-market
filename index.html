@@ -118,6 +118,9 @@ body[data-theme="fluent"] .field textarea,
 body[data-theme="fluent"] .input{border-radius:4px;border:1px solid #D1D1D1;border-bottom:2px solid #616161}
 body[data-theme="fluent"] .sheet{border-radius:8px 8px 0 0}
 body[data-theme="fluent"] .theme-option{border-radius:6px;background:#FFFFFF}
+.nick-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.copy-btn{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin-left:8px}
+.copy-btn:active{transform:scale(.96)}
 .t-note{display:block;font-size:10px;line-height:1.2;font-weight:600;color:#d63a3a}
 body[data-theme="sun"]{
   --primary:#7a5000;--accent:#f4a900;--accent-ink:#4a3000;
@@ -937,8 +940,13 @@ body[data-theme="glass"] .toast{
             <input type="text" id="regSurname" placeholder="Введите фамилию" maxlength="30" autocomplete="family-name">
           </div>
           <div class="field">
-            <label for="regEmail">Email *</label>
-            <input type="email" id="regEmail" placeholder="example@mail.com" autocomplete="email" inputmode="email">
+            <label for="regNick">Ник *</label>
+            <input type="text" id="regNick" placeholder="например, barsik_05" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+            <div class="hint" id="hintNick">3–20 символов: буквы a–z, цифры, _ . -</div>
+          </div>
+          <div class="field">
+            <label for="regEmail">Email (необязательно)</label>
+            <input type="email" id="regEmail" placeholder="можно не указывать" autocomplete="email" inputmode="email">
             <div class="hint" id="hintEmail"></div>
           </div>
           <div class="field">
@@ -961,8 +969,8 @@ body[data-theme="glass"] .toast{
         <div class="reg-sub">Войдите в Глухарь Маркет</div>
         <form id="loginForm" novalidate>
           <div class="field">
-            <label for="loginEmail">Email</label>
-            <input type="email" id="loginEmail" placeholder="example@mail.com" autocomplete="email" inputmode="email">
+            <label for="loginEmail">Ник или email</label>
+            <input type="text" id="loginEmail" placeholder="ник или example@mail.com" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
           </div>
           <div class="field">
             <label for="loginPassword">Пароль</label>
@@ -1178,7 +1186,7 @@ async function loadRemote(){
   if(a.data) adsCache = a.data.map(rowToAd);
   if(p.data){
     profCache = {};
-    p.data.forEach(x => { profCache[x.email] = {id:x.id, email:x.email, name:x.name, surname:x.surname || '', avatar:x.avatar}; });
+    p.data.forEach(x => { profCache[x.email] = {id:x.id, email:x.email, name:x.name, surname:x.surname || '', avatar:x.avatar, nick:x.nick || ''}; });
   }
   renderFeed(); updateFavBadge();
   if(currentScreen === 'screenFavorites') renderFavorites();
@@ -1940,7 +1948,8 @@ function renderAccount(){
         // статус сразу справа от имени; текст ставит updatePresenceUI()
         '<span class="presence" data-presence="' + escapeHtml(me.email) + '"></span>' +
       '</div>' +
-      '<div class="status">' + escapeHtml(me.email) + '</div>' +
+      '<div class="status nick-row"><span>@' + escapeHtml(nickOf(me)) + '</span>' +
+        '<button class="copy-btn" data-copy-nick="' + escapeHtml(nickOf(me)) + '">Скопировать</button></div>' +
     '</div>' +
     '<div class="panel"><h3>Мои объявления <span class="count">' + myAds.length + '</span></h3>' + adsHtml + '</div>' +
     '<div class="panel"><h3>Сообщения <span class="count">' + chats.length + '</span></h3>' + chatsHtml + '</div>' +
@@ -2006,7 +2015,7 @@ async function ensureProfile(user){
   const ex = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if(ex.data){
     const x = ex.data;
-    profCache[email] = {id: x.id, email: x.email, name: x.name, surname: x.surname || '', avatar: x.avatar};
+    profCache[email] = {id: x.id, email: x.email, name: x.name, surname: x.surname || '', avatar: x.avatar, nick: x.nick || ''};
     return profCache[email];
   }
   // 2) первого входа после подтверждения почты: создаём
@@ -2014,7 +2023,7 @@ async function ensureProfile(user){
   const md = user.user_metadata || {};
   const prof = {id: user.id, email: email,
     name: pend.name || md.name || email.split('@')[0],
-    surname: pend.surname || md.surname || '', avatar: pend.avatar || null};
+    surname: pend.surname || md.surname || '', avatar: pend.avatar || null, nick: pend.nick || md.nick || null};
   const ins = await sb.from('profiles').insert(prof);
   profCache[email] = prof; // даже если запись не удалась, не выкидываем человека из аккаунта
   if(!ins.error){ try{ localStorage.removeItem('glmk_pending_' + email); }catch(err){} }
@@ -2050,6 +2059,26 @@ async function boot(){
 /* ============================================================
    НАВИГАЦИЯ
    ============================================================ */
+/* Если email не указан, для входа Supabase нужен адрес-заглушка вида ник@домен.
+   Письма на него не отправляются (подтверждение почты выключено). Если первый домен
+   Supabase не примет, пробуется следующий. */
+const NICK_DOMAINS = ['gluhar-market.app', 'mailinator.com'];
+function isNick(v){ return /^[a-z0-9_.-]{3,20}$/.test(v); }
+function nickOf(u){ return u ? (u.nick || String(u.email || '').split('@')[0]) : ''; }
+function copyText(text){
+  const done = () => toast('Скопировано ✅');
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); return; }
+  }catch(e){}
+  fallback();
+  function fallback(){ // старые iPhone без clipboard API
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('Не удалось скопировать'); }
+    t.remove();
+  }
+}
 function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
 $('navHome').addEventListener('click', () => { if(currentScreen !== 'screenHome') go('screenHome'); });
@@ -2130,6 +2159,9 @@ document.addEventListener('click', e => {
     return;
   }
   if(t.closest('[data-cancel]')){ e.preventDefault(); closeTopLayer(); return; }
+
+  const cp = t.closest('[data-copy-nick]');
+  if(cp){ e.preventDefault(); copyText(cp.dataset.copyNick); return; }
 
   if(t.closest('[data-login]')){ e.preventDefault(); go('screenLogin'); return; }
   if(t.closest('[data-register]')){ e.preventDefault(); go('screenAuth'); return; }
@@ -2287,6 +2319,13 @@ $('regEmail').addEventListener('input', e => {
   else if(!isEmail(val)){ hint.textContent = 'Некорректный email'; hint.className = 'hint error'; }
   else { hint.textContent = '✓'; hint.className = 'hint ok'; }
 });
+$('regNick').addEventListener('input', e => {
+  const hint = $('hintNick');
+  const val = e.target.value.trim().toLowerCase();
+  if(!val){ hint.textContent = '3–20 символов: буквы a–z, цифры, _ . -'; hint.className = 'hint'; }
+  else if(!isNick(val)){ hint.textContent = 'Только a–z, цифры, _ . - (3–20 символов)'; hint.className = 'hint error'; }
+  else { hint.textContent = '✓'; hint.className = 'hint ok'; }
+});
 $('regPassword').addEventListener('input', e => {
   const hint = $('hintPassword');
   const val = e.target.value;
@@ -2299,31 +2338,46 @@ $('regForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('regName').value.trim();
   const surname = $('regSurname').value.trim();
-  const email = $('regEmail').value.trim().toLowerCase();
+  const nick = $('regNick').value.trim().toLowerCase();
+  const realEmail = $('regEmail').value.trim().toLowerCase(); // необязательно
+  let email = realEmail || (nick + '@' + NICK_DOMAINS[0]);
   const password = $('regPassword').value;
   const msg = $('regMsg');
   msg.textContent = '';
 
   if(name.length < 2){ msg.textContent = 'Введите имя (мин. 2 символа)'; return; }
-  if(!isEmail(email)){ msg.textContent = 'Введите корректный email'; return; }
+  if(!isNick(nick)){ msg.textContent = 'Ник: 3–20 символов, только a–z, цифры, _ . -'; return; }
+  if(realEmail && !isEmail(realEmail)){ msg.textContent = 'Некорректный email (или оставьте поле пустым)'; return; }
   if(password.length < 8){ msg.textContent = 'Пароль должен быть от 8 символов'; return; }
 
   const btn = $('regSubmitBtn');
   btn.disabled = true;
-  const {data, error} = await sb.auth.signUp({email: email, password: password, options: {data: {name: name, surname: surname}}});
+  // ник должен быть свободен
+  const taken = await sb.from('profiles').select('id').eq('nick', nick).maybeSingle();
+  if(taken.data){ btn.disabled = false; msg.textContent = 'Этот ник уже занят'; return; }
+  const signUp = () => sb.auth.signUp({email: email, password: password, options: {data: {name: name, surname: surname, nick: nick}}});
+  let res = await signUp();
+  if(res.error && !realEmail && /invalid/i.test(res.error.message)){
+    for(let i = 1; i < NICK_DOMAINS.length; i++){ // Supabase не принял домен-заглушку — пробуем следующий
+      email = nick + '@' + NICK_DOMAINS[i];
+      res = await signUp();
+      if(!res.error || !/invalid/i.test(res.error.message)) break;
+    }
+  }
+  const {data, error} = res;
   if(error){
     btn.disabled = false;
-    msg.textContent = /regist/i.test(error.message) ? 'Этот email уже зарегистрирован' : error.message;
+    msg.textContent = /regist/i.test(error.message) ? (realEmail ? 'Этот email уже зарегистрирован' : 'Этот ник уже занят') : error.message;
     return;
   }
   if(!data.session){
     btn.disabled = false;
     // подтверждение почты включено: профиль создадим при первом входе
-    write('glmk_pending_' + email, {name: name, surname: surname, avatar: regAvatarData || null});
+    write('glmk_pending_' + email, {name: name, surname: surname, nick: nick, avatar: regAvatarData || null});
     msg.textContent = 'Мы отправили письмо. Подтвердите email по ссылке, затем войдите';
     return;
   }
-  const user = {id: data.user.id, email: email, name: name, surname: surname, avatar: regAvatarData || null};
+  const user = {id: data.user.id, email: email, name: name, surname: surname, nick: nick, avatar: regAvatarData || null};
   const ins = await sb.from('profiles').insert(user);
   btn.disabled = false;
   if(ins.error){ msg.textContent = 'Не удалось создать профиль'; return; }
@@ -2335,6 +2389,8 @@ $('regForm').addEventListener('submit', async e => {
   $('hintName').className = 'hint';
   $('hintEmail').textContent = '';
   $('hintEmail').className = 'hint';
+  $('hintNick').textContent = '3–20 символов: буквы a–z, цифры, _ . -';
+  $('hintNick').className = 'hint';
   $('hintPassword').textContent = 'Пароль от 8 символов (цифры и буквы)';
   $('hintPassword').className = 'hint';
 
@@ -2346,18 +2402,25 @@ $('regForm').addEventListener('submit', async e => {
    ============================================================ */
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const email = $('loginEmail').value.trim().toLowerCase();
+  const ident = $('loginEmail').value.trim().toLowerCase(); // ник или email
+  let email = ident;
   const password = $('loginPassword').value;
   const msg = $('loginMsg');
   msg.textContent = '';
 
-  if(!isEmail(email)){ msg.textContent = 'Введите корректный email'; return; }
+  if(!ident){ msg.textContent = 'Введите ник или email'; return; }
   if(!password){ msg.textContent = 'Введите пароль'; return; }
 
   const btn = $('loginSubmitBtn');
   btn.disabled = true;
+  if(ident.indexOf('@') < 0){
+    // вход по нику: находим адрес этого ника в профилях
+    const f = await sb.from('profiles').select('email').eq('nick', ident).maybeSingle();
+    if(!f.data){ btn.disabled = false; msg.textContent = 'Неверный ник или пароль'; return; }
+    email = f.data.email;
+  }
   const {data, error} = await sb.auth.signInWithPassword({email: email, password: password});
-  if(error){ btn.disabled = false; msg.textContent = 'Неверный email или пароль'; return; }
+  if(error){ btn.disabled = false; msg.textContent = 'Неверный ник/email или пароль'; return; }
   await loadRemote();
   btn.disabled = false;
   let user = profCache[email];
