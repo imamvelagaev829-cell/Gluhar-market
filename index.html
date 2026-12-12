@@ -1041,6 +1041,10 @@ body[data-theme="mercedes"]{
   --card-radius:6px;
 }
 body[data-theme="mercedes"] .ad-price{color:#C9CED3}
+.media-add{margin-top:12px}.media-btns{display:flex;gap:8px;margin:8px 0}.media-btns .btn{width:auto;flex:1;padding:10px}
+.mstrip{display:flex;gap:10px;flex-wrap:wrap}.mthumb{position:relative;width:72px;height:72px;border-radius:10px;background:rgba(128,128,128,.2) center/cover;display:flex;align-items:center;justify-content:center;font-size:26px}
+.mthumb button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#e5252a;color:#fff;font-size:15px;line-height:1;padding:0}
+.detail-media{display:none;gap:8px;overflow-x:auto;padding:8px 16px}.detail-media img{height:96px;border-radius:10px;flex:none}.detail-media video{height:150px;border-radius:10px;flex:none;max-width:80vw}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
 </head>
@@ -1169,6 +1173,9 @@ body[data-theme="mercedes"] .ad-price{color:#C9CED3}
             <button type="button" class="photo-remove" id="photoRemove">Убрать фото</button>
             <input type="file" id="photoInput" accept="image/*" hidden>
           </div>
+          <div class="media-add"><div class="media-btns"><button type="button" class="btn ghost" data-madd="photo">＋ Ещё фото</button><button type="button" class="btn ghost" data-madd="video">＋ Видео</button></div>
+            <div class="mstrip" id="mediaStrip"></div><div class="photo-hint" id="mediaCount"></div>
+            <input type="file" id="extraPhotoInput" accept="image/*" multiple hidden><input type="file" id="videoInput" accept="video/*" hidden></div>
           <div class="field">
             <label for="adPrice">Цена *</label>
             <div class="price-wrap">
@@ -1210,7 +1217,7 @@ body[data-theme="mercedes"] .ad-price{color:#C9CED3}
     <button class="detail-close" id="detailClose" aria-label="Закрыть">←</button>
     <button class="detail-report" id="detailReport" aria-label="Пожаловаться на объявление">🚩</button>
     <div class="detail-scroll" id="detailScroll">
-      <div class="detail-hero"><img id="detailPhoto" alt=""></div>
+      <div class="detail-hero"><img id="detailPhoto" alt=""></div><div class="detail-media" id="detailMedia"></div>
       <div class="detail-body">
         <div class="detail-title" id="detailTitle">—</div>
         <div class="detail-price" id="detailPrice">—</div>
@@ -1412,6 +1419,64 @@ async function checkNotifs(){
   }catch(e){}
 }
 setInterval(checkNotifs, 30000);
+/* ===== ДОП. ФОТО И ВИДЕО В ОБЪЯВЛЕНИИ ===== */
+let pendingExtra = [], pendingVideos = [];
+function mediaLimits(){
+  const m = myProf();
+  if(!m) return {p:8, v:1};
+  if(m.role === 'creator') return {p:30, v:10};
+  if(m.gamma) return {p:15, v:3};
+  if(isVipLike(m)) return {p:15, v:2};
+  return {p:8, v:1};
+}
+function photoCount(){ return (pendingPhoto ? 1 : 0) + pendingExtra.length; }
+function renderMedia(){
+  const l = mediaLimits(), box = $('mediaStrip'); if(!box) return;
+  box.innerHTML = pendingExtra.map((x,i) => '<div class="mthumb" style="background-image:url(&quot;' + escapeHtml(photoUrl(x)) + '&quot;)"><button type="button" data-mrm="p:' + i + '" aria-label="Убрать">×</button></div>').join('') +
+    pendingVideos.map((x,i) => '<div class="mthumb">🎬<button type="button" data-mrm="v:' + i + '" aria-label="Убрать">×</button></div>').join('');
+  $('mediaCount').textContent = 'Фото ' + photoCount() + '/' + l.p + ' · Видео ' + pendingVideos.length + '/' + l.v + (isVipLike(myProf()) ? '' : ' · у VIP больше');
+}
+async function uploadVideo(file){
+  const ext = ((file.name || 'v.mp4').split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 4) || 'mp4';
+  const path = me.id + '/v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const up = await sb.storage.from(PHOTO_BUCKET).upload(path, file, {contentType: file.type || 'video/mp4', cacheControl: '31536000'});
+  if(up.error) throw up.error;
+  return sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+function renderDetailMedia(ad){
+  const box = $('detailMedia'); if(!box) return;
+  const ph = (ad.photos || []).map(u => '<img src="' + escapeHtml(photoUrl(u)) + '" alt="" data-heropick="' + escapeHtml(photoUrl(u)) + '">').join('');
+  const vd = (ad.videos || []).map(u => '<video src="' + escapeHtml(u) + '" controls playsinline preload="metadata"></video>').join('');
+  box.innerHTML = ph + vd; box.style.display = (ph || vd) ? 'flex' : 'none';
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-madd],[data-mrm],[data-heropick]');
+  if(!t) return;
+  if(t.hasAttribute('data-heropick')){ $('detailPhoto').src = t.dataset.heropick; return; }
+  if(t.hasAttribute('data-madd')){ $(t.dataset.madd === 'photo' ? 'extraPhotoInput' : 'videoInput').click(); return; }
+  const [k, i] = t.dataset.mrm.split(':');
+  if(k === 'p') pendingExtra.splice(+i, 1); else pendingVideos.splice(+i, 1);
+  renderMedia();
+});
+document.addEventListener('change', async e => {
+  const inp = e.target;
+  if(inp.id === 'extraPhotoInput'){
+    const l = mediaLimits(); const files = Array.from(inp.files || []); inp.value = '';
+    for(const f of files){
+      if(photoCount() >= l.p){ toast('Максимум ' + l.p + ' фото' + (isVipLike(myProf()) ? '' : ' (у VIP 15)')); break; }
+      if(!f.type || f.type.indexOf('image/') !== 0) continue;
+      try{ pendingExtra.push(await compressImage(f, 1000, 120 * 1024)); renderMedia(); }catch(err){ toast('Не удалось обработать фото'); }
+    }
+  } else if(inp.id === 'videoInput'){
+    const l = mediaLimits(); const f = inp.files && inp.files[0]; inp.value = '';
+    if(!f) return;
+    if(pendingVideos.length >= l.v){ toast('Максимум ' + l.v + ' видео' + (isVipLike(myProf()) ? '' : ' (у VIP 2)')); return; }
+    if(!f.type || f.type.indexOf('video/') !== 0){ toast('Это не видео'); return; }
+    if(f.size > 25 * 1024 * 1024){ toast('Видео больше 25 МБ'); return; }
+    pendingVideos.push({file: f}); renderMedia();
+  }
+});
+
 /* ===== ИВЕНТЫ (создатель) ===== */
 let evKey = null, evTick = null, evTimer = null;
 function stopEvent(keep){
@@ -1497,7 +1562,8 @@ let adsCache = [], profCache = {};
 function rowToAd(r){
   return {id:r.id, photo:r.photo, price:Number(r.price), title:r.title, city:r.city || '',
     desc:r.descr, author:r.author, authorEmail:r.author_email,
-    createdAt:Number(r.created_at), updatedAt:r.updated_at, public:true, hidden:!!r.hidden};
+    createdAt:Number(r.created_at), updatedAt:r.updated_at, public:true, hidden:!!r.hidden,
+    photos:Array.isArray(r.extra_photos) ? r.extra_photos : [], videos:Array.isArray(r.videos) ? r.videos : []};
 }
 async function loadRemote(){
   try{
@@ -1978,6 +2044,7 @@ function openDetail(adId){
 
   $('detailPhoto').src = ad.photo || '';
   $('detailPhoto').alt = ad.title || '';
+  renderDetailMedia(ad);
   $('detailTitle').textContent = ad.title || '';
   $('detailPrice').textContent = money(ad.price) + ' ₽';
   $('detailDesc').textContent = ad.desc || '';
@@ -2309,6 +2376,9 @@ function openCreate(adId){
   if(adId && !ad){ toast('Объявление не найдено'); return; }
 
   pendingPhoto = ad ? ad.photo : null;
+  pendingExtra = ad ? (ad.photos || []).slice() : [];
+  pendingVideos = ad ? (ad.videos || []).map(src => ({src: src})) : [];
+  renderMedia();
   $('adTitle').value = ad ? (ad.title || '') : '';
   $('adDesc').value = ad ? (ad.desc || '') : '';
   $('adPrice').value = ad ? money(ad.price) : '';
@@ -2767,7 +2837,18 @@ $('adForm').addEventListener('submit', async e => {
       return;
     }
   }
-  const row = {photo: photoUrl, price: price, title: title, city: city, descr: desc,
+  const lim = mediaLimits();
+  if(photoCount() > lim.p || pendingVideos.length > lim.v){ btn.disabled = false; msg.textContent = 'Слишком много фото или видео (лимит ' + lim.p + ' фото, ' + lim.v + ' видео)'; return; }
+  let extraUrls = [], vidUrls = [];
+  try{
+    for(const x of pendingExtra) extraUrls.push(String(x).indexOf('data:') === 0 ? await uploadPhoto(x) : x);
+    for(const v of pendingVideos) vidUrls.push(v.file ? await uploadVideo(v.file) : v.src);
+  }catch(err){
+    btn.disabled = false; msg.textContent = 'Не удалось загрузить фото или видео: ' + (err.message || 'ошибка');
+    if(isAuthError(err)) sessionLost();
+    return;
+  }
+  const row = {extra_photos: extraUrls, videos: vidUrls, photo: photoUrl, price: price, title: title, city: city, descr: desc,
     author: fullAuthor, updated_at: Date.now()};
   let res;
   if(editingId){
@@ -2792,6 +2873,7 @@ $('adForm').addEventListener('submit', async e => {
   const wasEdit = !!editingId;
   editingId = null;
   pendingPhoto = null;
+  pendingExtra = []; pendingVideos = []; renderMedia();
   $('adForm').reset();
   setPhotoPreview(null, false);
   msg.textContent = '';
