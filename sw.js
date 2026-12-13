@@ -9,7 +9,7 @@ self.addEventListener('push', e => {
   e.waitUntil(
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
       // если сайт открыт и виден, он сам покажет сообщение внутри — системный пуш не нужен
-      if(list.some(c => c.visibilityState === 'visible')) return;
+      if(list.some(c => c.visibilityState === 'visible') && d.tag !== 'test') return; // тестовый пуш показываем всегда
       return self.registration.showNotification(d.title || 'Gluhar market', {
         body: d.body || 'Новое сообщение',
         tag: d.tag || 'glmk-msg',

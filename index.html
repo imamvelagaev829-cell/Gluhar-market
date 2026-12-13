@@ -1185,6 +1185,7 @@ body.ev-break .ad-card,body.ev-break .panel{animation:evShake .25s ease-in-out i
 @keyframes evShake{from{transform:rotate(-3deg) scale(1.1,.85)}to{transform:rotate(3deg) scale(.9,1.12)}}
 .ev-stop{z-index:10010 !important}
 .clear-btns{display:flex;gap:10px;margin:8px 0}.clear-btns .btn{flex:1}.clear-all{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px}.clear-all input{width:20px;height:20px}
+.push-row{display:flex;gap:8px}.push-row .btn{width:auto}.push-row .btn.primary{flex:1}.push-row .btn.ghost{padding:0 18px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
 </head>
@@ -3537,6 +3538,35 @@ async function doClear(all){
   if(t.kind === 'important') loadImportant(true); else { rebuildChats(); if(chatOpen) renderChat(); }
   toast('История очищена');
 }
+async function pushLocal(){
+  const reg = await navigator.serviceWorker.ready;
+  await reg.showNotification('Gluhar market', {body: 'Уведомление для теста', tag: 'glmk-test'});
+}
+async function pushOn(){
+  if(!('Notification' in window)){ pushHelp(); return; }
+  let perm = Notification.permission;
+  if(perm === 'default') perm = await Notification.requestPermission();
+  if(perm !== 'granted'){ toast('Уведомления заблокированы, смотрите инструкцию'); pushHelp(); return; }
+  await subscribePush();
+  try{ await pushLocal(); }catch(e){}
+  pushDiag();
+}
+async function pushTest(){
+  if(!('Notification' in window) || Notification.permission !== 'granted'){ toast('Сначала включите уведомления'); pushHelp(); return; }
+  await subscribePush();
+  const r = await sb.rpc('send_test_push');
+  if(r.error){
+    try{ await pushLocal(); toast('Тест на этом телефоне отправлен. Серверный тест не настроен'); }catch(e){ toast('Не удалось отправить тест'); }
+    return;
+  }
+  toast('Тест отправлен, подождите пару секунд');
+}
+function pushHelp(){
+  showSheet('Как включить уведомления', '<div class="wn">' +
+    '<p><b>Android (Chrome)</b><br>1. Нажмите на значок слева от адреса сайта → «Разрешения» → «Уведомления» → «Разрешить». Или: ⋮ → «Настройки» → «Настройки сайтов» → «Уведомления» → найдите этот сайт → «Разрешить».<br>2. Настройки телефона → «Приложения» → Chrome → «Уведомления» → включить.<br>3. На Xiaomi и некоторых других: у Chrome выберите «Экономия заряда» → «Нет ограничений» и включите «Автозапуск».<br>4. Закройте вкладку, откройте сайт заново и нажмите «Включить уведомления».</p>' +
+    '<p><b>iPhone (iOS 16.4 и новее)</b><br>1. Откройте сайт в Safari → «Поделиться» → «На экран Домой» → «Добавить».<br>2. Откройте сайт с иконки на экране Домой, не из Safari.<br>3. Профиль → «Проверить уведомления» → «Включить уведомления» → «Разрешить».<br>4. Если не пришло: «Настройки» → «Уведомления» → название сайта → включить.</p></div>' +
+    '<button class="btn ghost" data-pushdiag="1">Назад</button>');
+}
 async function pushDiag(){
   const out = [];
   out.push('Разрешение: ' + (('Notification' in window) ? Notification.permission : 'не поддерживается'));
@@ -3547,10 +3577,10 @@ async function pushDiag(){
     if(sub){ const r = await sb.from('push_subs').select('endpoint').eq('endpoint', sub.endpoint); out.push('Сохранена в базе: ' + ((r.data && r.data.length) ? 'да' : 'нет' + (r.error ? ' (' + r.error.message + ')' : ''))); }
   }catch(e){ out.push('Ошибка: ' + ((e && e.message) || e)); }
   if(lastPushErr) out.push('Ошибка подписки: ' + lastPushErr);
-  showSheet('Уведомления', '<p class="sheet-text">' + out.map(escapeHtml).join('<br>') + '</p><button class="btn primary" data-pushon="1">Включить уведомления</button>');
+  showSheet('Уведомления', '<p class="sheet-text">' + out.map(escapeHtml).join('<br>') + '</p><div class="push-row"><button class="btn primary" data-pushon="1">Включить уведомления</button><button class="btn ghost" data-pushhelp="1" aria-label="Как включить">Как?</button></div><button class="btn ghost" data-pushtest="1" style="margin-top:8px">Отправить тестовое уведомление</button>');
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-chatclear],[data-clear],[data-pushdiag],[data-pushon]');
+  const t = e.target.closest('[data-chatclear],[data-clear],[data-pushdiag],[data-pushon],[data-pushhelp],[data-pushtest]');
   if(!t) return;
   if(t.hasAttribute('data-chatclear')){
     if(t.dataset.chatclear === 'important') askClear('important', 'important');
@@ -3559,9 +3589,9 @@ document.addEventListener('click', e => {
     const all = !!($('clearAll') && $('clearAll').checked); closeSheet();
     if(t.dataset.clear === 'yes') doClear(all);
   } else if(t.hasAttribute('data-pushdiag')) pushDiag();
-  else if(t.hasAttribute('data-pushon')){
-    try{ Promise.resolve(Notification.requestPermission()).then(() => subscribePush()).then(pushDiag); }catch(err){ pushDiag(); }
-  }
+  else if(t.hasAttribute('data-pushon')) pushOn();
+  else if(t.hasAttribute('data-pushhelp')) pushHelp();
+  else if(t.hasAttribute('data-pushtest')) pushTest();
 });
 /* ===== Чаты: значки, вложения, ответы ===== */
 function profByEmail(em){ em = String(em || '').toLowerCase(); return profCache[em] || Object.values(profCache).find(x => String(x.email || '').toLowerCase() === em) || null; }
