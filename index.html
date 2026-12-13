@@ -1184,6 +1184,7 @@ body.ev-squish .ad-card{animation:evSq .55s ease-in-out infinite alternate}body.
 body.ev-break .ad-card,body.ev-break .panel{animation:evShake .25s ease-in-out infinite alternate}
 @keyframes evShake{from{transform:rotate(-3deg) scale(1.1,.85)}to{transform:rotate(3deg) scale(.9,1.12)}}
 .ev-stop{z-index:10010 !important}
+.clear-btns{display:flex;gap:10px;margin:8px 0}.clear-btns .btn{flex:1}.clear-all{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px}.clear-all input{width:20px;height:20px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
 </head>
@@ -1383,6 +1384,7 @@ body.ev-break .ad-card,body.ev-break .panel{animation:evShake .25s ease-in-out i
         <div class="name" id="chatName">Продавец</div>
         <div class="sub" id="chatSub"></div>
       </div>
+      <button class="back-btn" data-chatclear="chat" aria-label="Очистить историю" style="margin-left:auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
     <div class="chat-messages" id="chatMessages"></div>
     <div class="reply-bar" id="chatReplyBar"></div>
@@ -1401,6 +1403,7 @@ body.ev-break .ad-card,body.ev-break .panel{animation:evShake .25s ease-in-out i
         <div class="name">💬 Важный чат</div>
         <div class="sub" id="icSub">Персонал и приглашённые · видят все сообщения</div>
       </div>
+      <button class="back-btn" data-chatclear="important" aria-label="Очистить историю" style="margin-left:auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     </div>
     <div class="chat-messages" id="icMessages"></div>
     <div class="reply-bar" id="icReplyBar"></div>
@@ -1440,7 +1443,7 @@ body.ev-break .ad-card,body.ev-break .panel{animation:evShake .25s ease-in-out i
     </div>
   </div>
 
-  <button type="button" class="ver-badge" data-whatsnew="1" aria-label="Что нового">v3.0</button>
+  <button type="button" class="ver-badge" data-whatsnew="1" aria-label="Что нового">v3.4</button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -1528,7 +1531,7 @@ function accExtraHTML(){
   let h = '';
   if(banActive(m)) h += '<div class="panel"><h3>🚫 Аккаунт заблокирован</h3><p class="muted-note">До: ' + (String(m.banned).indexOf('infinity') >= 0 ? 'бессрочно' : new Date(m.banned).toLocaleString()) + '. Писать и выставлять объявления нельзя.</p></div>';
   if(isVipLike(m)) h += '<div class="panel"><h3>Цвет ника</h3><div class="grad-row">' + GRADS.map((g,i) => '<button class="grad-dot" data-grad="' + i + '" style="background:' + g + '" aria-label="Градиент ' + (i+1) + '"></button>').join('') + '<button class="grad-dot none" data-grad="" aria-label="Без градиента">✕</button></div></div>';
-  h += '<div class="panel"><h3>Профиль</h3><button class="btn ghost" data-pickavatar="1">📷 Сменить аватар</button>' +
+  h += '<div class="panel"><h3>Профиль</h3><button class="btn ghost" data-pickavatar="1">📷 Сменить аватар</button><button class="btn ghost" data-pushdiag="1" style="margin-top:8px">🔔 Проверить уведомления</button>' +
     (isVipLike(m) ? '<button class="btn ghost" data-pickbanner="1" style="margin-top:8px">🖼 ' + (m.banner ? 'Сменить баннер' : 'Поставить баннер') + '</button>' +
       (m.banner ? '<button class="btn danger-ghost" data-bannerdel="1" style="margin-top:8px">Убрать баннер</button>' : '') : '<p class="muted-note">Баннер доступен VIP и выше.</p>') +
     '<input type="file" id="avatarFileInput" accept="image/*" hidden><input type="file" id="bannerFileInput" accept="image/*" hidden></div>';
@@ -1695,16 +1698,15 @@ document.addEventListener('change', async e => {
 });
 
 function openWhatsNew(){
-  showSheet('Что нового в 3.0', '<div class="wn">' +
-    '<button type="button" class="wn-collapse" data-collapse="1" aria-label="Свернуть"><span class="wn-grab"></span>Свернуть ⌄</button>' +
-    '<p><b>👑 Ранги и значки</b><br>VIP, модератор, админ, Gamma и создатель: у каждого свой значок и подпись звания.</p>' +
-    '<p><b>🌈 Градиент ника</b><br>VIP и выше выбирают цвет ника в профиле.</p>' +
-    '<p><b>🛡 Панель управления</b><br>Теперь выезжает сверху поверх всех экранов: баны, VIP, роли, жалобы и ивенты.</p>' +
-    '<p><b>💬 Важный чат</b><br>Теперь это настоящий чат: сообщения и фото видят все участники, как в обычной переписке.</p>' +
-    '<p><b>🎉 Вечеринка</b><br>Ивент от создателя для всего сайта.</p>' +
-    '<p><b>📸 Больше фото и видео</b><br>До 8 фото и 1 видео, а у VIP до 15 фото и 2 видео.</p>' +
-    '<p><b>🎨 Новые темы</b><br>Хакер, Roblox, 67, Mercedes-Benz и золотая VIP.</p>' +
-    '<p><b>🔔 Уведомления</b><br>Сообщения и новости об изменении вашего ранга приходят сразу.</p></div>');
+  const sec = (t, items) => '<p><b>' + t + '</b><br>' + items.join('<br>') + '</p>';
+  showSheet('Что нового в 3.4', '<div class="wn">' +
+    sec('Версия 3.4', ['Очистка истории чата: корзина в шапке, вопрос «Очистить историю чата?» с ответами «Да» и «Нет». У создателя внизу галочка «Для всех».',
+      'Уведомления: пуши теперь приходят и из личных чатов, и из Важного чата. В профиле кнопка «Проверить уведомления».']) +
+    sec('Ивенты от создателя', ['Вечеринка: переливы цветов и музыка.', 'Игра: джойстик, прицел и ядерка, нужно сбивать ошибки.', 'TweenSlop: забег аватарки, радуга и жмых.']) +
+    sec('Чаты и контакты', ['Друзья и вкладка «Контакты»: нажали на контакт, открылся его профиль.', 'Фото и видео в личных чатах и в Важном чате.', 'Ответ на сообщение: зажмите сообщение, и над полем ввода появится плашка с цитатой.', 'Значки рангов видны в заголовках чатов.']) +
+    sec('Профиль', ['Смена аватара, баннер для VIP и выше, градиент ника.', 'Ранги и значки: VIP, модератор, админ, Gamma, создатель.', 'Панель управления: баны, VIP, роли и удаление объявлений.']) +
+    sec('Объявления и темы', ['До 8 фото и 1 видео, у VIP до 15 фото и 2 видео.', 'Новые темы: Хакер, 67, Mercedes-Benz, Тёмно-синяя, золотая VIP и Roblox. Часть тем доступна только VIP и выше.']) +
+    '</div>');
 }
 document.addEventListener('click', e => { if(e.target.closest('[data-whatsnew]')) openWhatsNew(); });
 
@@ -2019,7 +2021,8 @@ async function loadImportant(initial){
       : 'Важный чат: нет прав на таблицу. Запустите supabase-friends.sql в Supabase.');
     return;
   }
-  icMsgs = (r.data || []).slice().reverse(); // старые → новые
+  const icClr = +readStr('glmk_clr_important') || 0;
+  icMsgs = (r.data || []).slice().reverse().filter(m => new Date(m.created_at).getTime() > icClr); // старые → новые
   const last = icMsgs[icMsgs.length - 1];
   icLast = last ? (last.body || '📷 Фото') : '';
   if(box) renderImportant(initial === true || nearBottom || icMsgs.length !== prevLen);
@@ -2176,6 +2179,7 @@ function rebuildChats(){
     }
     c.msgs.push({from: r.sender_email, text: r.body || '', ts: dmTs(r.created_at), id: r.id, media: r.media || '', rn: r.reply_nick || '', rt: r.reply_text || ''});
   });
+  Object.values(map).forEach(c => { const cl = +readStr('glmk_clr_' + c.id) || 0; if(cl) c.msgs = c.msgs.filter(m => m.ts > cl); });
   Object.values(map).forEach(c => c.msgs.sort((a,b) => a.ts - b.ts));
   chatsCache = map;
 }
@@ -2198,6 +2202,7 @@ function urlB64ToUint8Array(b64){
   for(let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
+let lastPushErr = '';
 async function subscribePush(){
   try{
     if(!me || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
@@ -2209,7 +2214,7 @@ async function subscribePush(){
     await sb.from('push_subs').upsert(
       {endpoint: j.endpoint, user_id: me.id, email: me.email, p256dh: j.keys.p256dh, auth: j.keys.auth, created_at: Date.now()},
       {onConflict: 'endpoint'});
-  }catch(e){ /* push не поддерживается или отказали: остаются уведомления внутри сайта */ }
+  }catch(e){ lastPushErr = (e && e.message) || String(e); }
 }
 function unsubscribePush(){ // при выходе отвязываем это устройство от аккаунта
   try{
@@ -2264,6 +2269,9 @@ async function loadMessages(notify){
   if(!me) return;
   const res = await sb.from('messages').select('*').order('created_at', {ascending: true});
   if(res.error || !res.data) return;
+  const ids = new Set(res.data.map(r => r.id)), n0 = msgRows.length;
+  msgRows = msgRows.filter(r => r.id == null || ids.has(r.id));
+  if(msgRows.length !== n0){ rebuildChats(); if(chatOpen) renderChat(); }
   ingestMessages(res.data, notify);
 }
 /* ---------- личные сообщения (друзья) ---------- */
@@ -2282,6 +2290,9 @@ async function loadDm(notify){
   if(!me) return;
   const res = await sb.from('dm_msgs').select('*').order('created_at', {ascending: true}).limit(2000);
   if(res.error || !res.data) return;
+  const ids = new Set(res.data.map(r => r.id)), n0 = dmRows.length;
+  dmRows = dmRows.filter(r => r.id == null || ids.has(r.id));
+  if(dmRows.length !== n0){ rebuildChats(); if(chatOpen) renderChat(); }
   ingestDm(res.data, notify);
 }
 function startMessages(){
@@ -3502,6 +3513,56 @@ $('icInput').addEventListener('keydown', e => {
   if(e.key === 'Enter'){ e.preventDefault(); sendImportant($('icInput').value); }
 });
 
+/* ===== Очистка истории чата и проверка уведомлений ===== */
+let clearTarget = null;
+function askClear(kind, id){
+  clearTarget = {kind: kind, id: id};
+  const cr = (myProf() || {}).role === 'creator';
+  showSheet('Очистить историю чата?', '<p class="sheet-text">Сообщения исчезнут из этого чата.</p>' +
+    '<div class="clear-btns"><button class="btn danger" data-clear="yes">Да</button><button class="btn ghost" data-clear="no">Нет</button></div>' +
+    (cr ? '<label class="clear-all"><input type="checkbox" id="clearAll"> Для всех</label>' : ''));
+}
+async function doClear(all){
+  const t = clearTarget; if(!t) return;
+  let last = Date.now();
+  if(t.kind === 'important'){ const m = icMsgs[icMsgs.length - 1]; if(m) last = Math.max(last, new Date(m.created_at).getTime()); }
+  else { const c = getChat(t.id); if(c && c.msgs.length) last = Math.max(last, c.msgs[c.msgs.length - 1].ts); }
+  writeStr('glmk_clr_' + t.id, String(last + 1));
+  if(all){
+    const r = await sb.rpc('staff_clear_chat', {p_kind: t.kind, p_id: t.id});
+    if(r.error) toast(r.error.message || 'Не удалось очистить для всех');
+    else if(t.kind === 'dm') dmRows = dmRows.filter(x => x.thread !== t.id);
+    else if(t.kind === 'ad') msgRows = msgRows.filter(x => x.chat_id !== t.id);
+  }
+  if(t.kind === 'important') loadImportant(true); else { rebuildChats(); if(chatOpen) renderChat(); }
+  toast('История очищена');
+}
+async function pushDiag(){
+  const out = [];
+  out.push('Разрешение: ' + (('Notification' in window) ? Notification.permission : 'не поддерживается'));
+  out.push('Push API: ' + (('PushManager' in window) ? 'есть' : 'нет (на iPhone добавьте сайт на экран «Домой»)'));
+  try{
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    out.push('Подписка устройства: ' + (sub ? 'есть' : 'нет'));
+    if(sub){ const r = await sb.from('push_subs').select('endpoint').eq('endpoint', sub.endpoint); out.push('Сохранена в базе: ' + ((r.data && r.data.length) ? 'да' : 'нет' + (r.error ? ' (' + r.error.message + ')' : ''))); }
+  }catch(e){ out.push('Ошибка: ' + ((e && e.message) || e)); }
+  if(lastPushErr) out.push('Ошибка подписки: ' + lastPushErr);
+  showSheet('Уведомления', '<p class="sheet-text">' + out.map(escapeHtml).join('<br>') + '</p><button class="btn primary" data-pushon="1">Включить уведомления</button>');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-chatclear],[data-clear],[data-pushdiag],[data-pushon]');
+  if(!t) return;
+  if(t.hasAttribute('data-chatclear')){
+    if(t.dataset.chatclear === 'important') askClear('important', 'important');
+    else { const c = getChat(currentChatId); if(c) askClear(c.dm ? 'dm' : 'ad', c.id); }
+  } else if(t.hasAttribute('data-clear')){
+    const all = !!($('clearAll') && $('clearAll').checked); closeSheet();
+    if(t.dataset.clear === 'yes') doClear(all);
+  } else if(t.hasAttribute('data-pushdiag')) pushDiag();
+  else if(t.hasAttribute('data-pushon')){
+    try{ Promise.resolve(Notification.requestPermission()).then(() => subscribePush()).then(pushDiag); }catch(err){ pushDiag(); }
+  }
+});
 /* ===== Чаты: значки, вложения, ответы ===== */
 function profByEmail(em){ em = String(em || '').toLowerCase(); return profCache[em] || Object.values(profCache).find(x => String(x.email || '').toLowerCase() === em) || null; }
 function profById(id){ return Object.values(profCache).find(x => x.id === id) || null; }
